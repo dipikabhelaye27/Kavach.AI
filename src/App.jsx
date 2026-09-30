@@ -1,0 +1,78 @@
+import React from 'react';
+import { useApp } from './context/AppContext';
+import Navbar from './components/Navbar';
+import HomeView from './components/HomeView';
+import ManualInputView from './components/ManualInputView';
+import UploadInputView from './components/UploadInputView';
+import ReviewScreen from './components/ReviewScreen';
+import ProcessingAnimation from './components/ProcessingAnimation';
+import PackagingIntelligenceView from './components/PackagingIntelligenceView';
+import ShelfLifeView from './components/ShelfLifeView';
+import CopilotView from './components/CopilotView';
+import MyAnalysesView from './components/MyAnalysesView';
+import QrTraceabilityModal from './components/QrTraceabilityModal';
+import ReportModal from './components/ReportModal';
+import { Leaf, ShieldCheck, ExternalLink } from 'lucide-react';
+
+export default function App() {
+  const { activeView, setActiveView } = useApp();
+
+  return (
+    <div className="app-layout">
+      {/* Navigation */}
+      <Navbar />
+
+      {/* Main Dynamic View */}
+      <main className="main-content">
+        {activeView === 'home' && <HomeView />}
+        {activeView === 'manual_input' && <ManualInputView />}
+        {activeView === 'upload_input' && <UploadInputView />}
+        {activeView === 'review' && <ReviewScreen />}
+        {activeView === 'processing' && <ProcessingAnimation />}
+        {activeView === 'intelligence' && <PackagingIntelligenceView />}
+        {activeView === 'shelf_life' && <ShelfLifeView />}
+        {activeView === 'copilot' && <CopilotView />}
+        {activeView === 'my_analyses' && <MyAnalysesView />}
+      </main>
+
+      {/* Global Modals */}
+      <QrTraceabilityModal />
+      <ReportModal />
+
+      {/* Footer */}
+      <footer className="no-print" style={{ background: '#FFFFFF', borderTop: '1px solid var(--border-subtle)', padding: '2.5rem 2rem 2rem 2rem', marginTop: 'auto' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 800, color: '#064E3B', fontSize: '1.15rem', marginBottom: '0.25rem' }}>
+              <span>KAVACH</span>
+              <span className="badge-emerald" style={{ fontSize: '0.7rem' }}>SIH PS 326</span>
+            </div>
+            <p style={{ fontSize: '0.85rem', color: '#047857', fontWeight: 600, marginBottom: '0.25rem' }}>
+              Every food needs a Kavach suited to its properties and journey.
+            </p>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', maxWidth: '520px', lineHeight: 1.45 }}>
+              AI-Based Intelligent Food Packaging Material Recommendation System for Food Commodities. Translating product biological properties into sustainable, cost-optimized packaging solutions.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('home')}>Home</span>
+            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('intelligence')}>Intelligence</span>
+            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('shelf_life')}>Shelf Life</span>
+            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('copilot')}>Copilot</span>
+            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('my_analyses')}>Archive</span>
+          </div>
+        </div>
+
+        <div style={{ maxWidth: '1200px', margin: '1.5rem auto 0 auto', paddingTop: '1rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div>
+            Developed for Smart India Hackathon (SIH PS 326) • Ministry of Food Processing Industries
+          </div>
+          <div>
+            Complies with FSSAI (Packaging) Regulations 2018 & PWM Rules 2022 EPR Standards
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
