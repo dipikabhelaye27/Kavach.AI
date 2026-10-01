@@ -67,7 +67,12 @@ export default function ProcessingAnimation() {
         boxShadow: '0 10px 30px rgba(5, 150, 105, 0.35)',
         position: 'relative'
       }}>
-        <Cpu size={38} color="#FFFFFF" className="animate-pulse" />
+        <img 
+          src="/assets/kavach-emblem.png" 
+          alt="KAVACH" 
+          style={{ width: '48px', height: '48px', objectFit: 'contain', filter: 'brightness(1.1) drop-shadow(0 2px 6px rgba(0,0,0,0.2))' }} 
+          className="animate-pulse" 
+        />
       </div>
 
       <span className="badge-emerald" style={{ marginBottom: '0.75rem' }}>

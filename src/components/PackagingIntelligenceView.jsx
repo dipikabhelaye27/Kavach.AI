@@ -20,7 +20,9 @@ import {
   TrendingDown,
   Info,
   PlusCircle,
-  UploadCloud
+  UploadCloud,
+  PackageCheck,
+  ChevronDown
 } from 'lucide-react';
 import WhatIfSimulator from './WhatIfSimulator';
 import PackagingCopilot from './PackagingCopilot';
@@ -43,79 +45,117 @@ export default function PackagingIntelligenceView() {
   // Show empty state if no analysis result exists — do NOT auto-run with defaults
   if (!packagingResult) {
     return (
-      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '4rem 1.5rem' }}>
-        {/* Hero Empty State */}
-        <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '72px', height: '72px', background: '#ECFDF5', borderRadius: '50%', marginBottom: '1.5rem' }}>
-            <Sparkles size={32} color="#059669" />
+      <div className="pi-empty-wrapper">
+        {/* SCREEN 1: Single-screen viewport container with zero vertical overflow */}
+        <div className="pi-empty-screen-hero">
+          {/* Top Brand Block */}
+          <div style={{ textAlign: 'center', width: '100%', maxWidth: '720px' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '54px', height: '54px', background: '#ECFDF5', borderRadius: '50%', marginBottom: '0.75rem', border: '1.5px solid #A7F3D0', boxShadow: '0 4px 12px rgba(6, 78, 59, 0.08)' }}>
+              <Sparkles size={26} color="#059669" />
+            </div>
+            <h1 style={{ fontSize: '2.45rem', color: '#064E3B', margin: '0 0 0.6rem 0', fontWeight: 850, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+              Packaging Intelligence
+            </h1>
+            <p style={{ fontSize: '1.02rem', color: '#43554A', lineHeight: 1.6, maxWidth: '640px', margin: '0 auto 1.85rem auto' }}>
+              No active analysis yet. Tell KAVACH what you're packaging and we'll determine the optimal material, barrier requirements, shelf-life projection, and sustainability impact.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+              <button className="pi-btn-start-hero" onClick={() => setActiveView('manual_input')}>
+                <PlusCircle size={20} />
+                <span>Start New Analysis</span>
+              </button>
+              <button className="pi-btn-upload-hero" onClick={() => setActiveView('upload_input')}>
+                <UploadCloud size={20} color="#059669" />
+                <span>Upload Product Spec</span>
+              </button>
+            </div>
           </div>
-          <h1 style={{ fontSize: '2.2rem', color: '#064E3B', marginBottom: '0.75rem' }}>
-            Packaging Intelligence
-          </h1>
-          <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '560px', margin: '0 auto 2rem auto' }}>
-            No active analysis yet. Tell KAVACH what you're packaging and we'll determine the optimal material, barrier requirements, shelf-life projection, and sustainability impact.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <button className="btn-primary" style={{ padding: '0.85rem 1.85rem', fontSize: '1rem' }} onClick={() => setActiveView('manual_input')}>
-              <PlusCircle size={18} />
-              <span>Start New Analysis</span>
-            </button>
-            <button className="btn-secondary" style={{ padding: '0.85rem 1.85rem', fontSize: '1rem' }} onClick={() => setActiveView('upload_input')}>
-              <UploadCloud size={18} color="#047857" />
-              <span>Upload Product Spec</span>
-            </button>
-          </div>
-        </div>
 
-        {/* How it works */}
-        <div style={{ marginBottom: '3rem' }}>
-          <h2 style={{ fontSize: '1.25rem', color: '#064E3B', textAlign: 'center', marginBottom: '1.5rem' }}>How Packaging Intelligence Works</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-            {[
-              { step: '1', icon: Leaf, title: 'Define Food Profile', desc: 'Enter or upload food properties — form, moisture, fat, pH, and respiration data.' },
-              { step: '2', icon: ShieldCheck, title: 'Derive Requirements', desc: 'Engine calculates OTR, WVTR, seal strength and MAP gas mix from food biology.' },
-              { step: '3', icon: Layers, title: 'Match Materials', desc: 'ASTM-graded packaging structures ranked by technical compatibility and cost.' },
-              { step: '4', icon: QrCode, title: 'Finalize & Trace', desc: 'QR code + compliance dossier generated for your final specification.' },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.step} className="card-subtle" style={{ padding: '1.25rem', borderTop: '3px solid #059669' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#059669', letterSpacing: '0.06em' }}>STEP {item.step}</span>
-                    <Icon size={16} color="#047857" />
-                  </div>
-                  <h3 style={{ fontSize: '0.95rem', marginBottom: '0.3rem' }}>{item.title}</h3>
-                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+          {/* How it works: Cardless Connected Process Flow */}
+          <div style={{ width: '100%', maxWidth: '1240px', margin: '3.25rem 0 1rem 0' }}>
+            <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0A2617', margin: 0, letterSpacing: '-0.02em' }}>
+                How Packaging Intelligence Works
+              </h2>
+            </div>
 
-        {/* Load from saved analyses if any */}
-        {savedAnalyses && savedAnalyses.length > 0 && (
-          <div className="card" style={{ background: 'var(--bg-surface)' }}>
-            <h3 style={{ fontSize: '1.1rem', color: '#064E3B', marginBottom: '0.4rem' }}>Or load a previous analysis</h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>Pick up where you left off with a saved packaging specification.</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              {savedAnalyses.slice(0, 4).map((item) => (
-                <div key={item.id} onClick={() => loadSavedAnalysis(item)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', cursor: 'pointer', background: 'var(--bg-subtle)' }}>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-main)', marginBottom: '0.15rem' }}>{item.commodityName}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.date} • {item.materialName?.slice(0, 40)}...</div>
+            <div className="intelligence-connected-flow">
+              {[
+                { step: '1', title: 'Define Food Profile', desc: 'Enter or upload food properties — form, moisture, fat, pH, and respiration data.' },
+                { step: '2', title: 'Derive Requirements', desc: 'Engine calculates OTR, WVTR, seal strength and MAP gas mix from food biology.' },
+                { step: '3', title: 'Match Materials', desc: 'ASTM-graded packaging structures ranked by technical compatibility and cost.' },
+                { step: '4', title: 'Finalize & Trace', desc: 'QR code + compliance dossier generated for your final specification.' },
+              ].map((item, idx) => (
+                <div key={item.step} className="connected-step-col">
+                  <div className="connected-step-header">
+                    <div className="connected-step-badge">
+                      <span className="step-number-tag">STEP 0{item.step}</span>
+                    </div>
+                    {idx < 3 && <div className="connected-step-line-segment" />}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span className="badge-emerald" style={{ fontSize: '0.7rem' }}>{item.shelfLife}</span>
-                    <ArrowRight size={14} color="#047857" />
+
+                  <div className="connected-step-body">
+                    <h3 className="connected-step-title">{item.title}</h3>
+                    <p className="connected-step-desc">{item.desc}</p>
                   </div>
                 </div>
               ))}
             </div>
-            {savedAnalyses.length > 4 && (
-              <button className="btn-outline-emerald" style={{ marginTop: '1rem', width: '100%', justifyContent: 'center' }} onClick={() => setActiveView('my_analyses')}>
-                View All {savedAnalyses.length} Analyses
-              </button>
-            )}
+          </div>
+
+          {/* If saved analyses exist, subtle cue to scroll */}
+          {savedAnalyses && savedAnalyses.length > 0 && (
+            <div style={{ marginTop: 'auto', paddingTop: '0.75rem', textAlign: 'center' }}>
+              <a 
+                href="#saved-analyses-section" 
+                style={{ 
+                  display: 'inline-flex', 
+                  alignItems: 'center', 
+                  gap: '0.35rem', 
+                  fontSize: '0.78rem', 
+                  fontWeight: 600, 
+                  color: '#059669', 
+                  textDecoration: 'none',
+                  cursor: 'pointer' 
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('saved-analyses-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                <span>Or view saved analyses</span>
+                <ChevronDown size={14} className="bounce-cue" />
+              </a>
+            </div>
+          )}
+        </div>
+
+        {/* SCREEN 2 / SCROLLED CONTENT: Load previous analysis, cleanly visible on scroll */}
+        {savedAnalyses && savedAnalyses.length > 0 && (
+          <div id="saved-analyses-section" style={{ maxWidth: '900px', margin: '0 auto', padding: '4rem 1.5rem 6rem 1.5rem', borderTop: '1px solid #E2D9CC', scrollMarginTop: '80px' }}>
+            <div className="card" style={{ background: 'var(--bg-surface)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: '#064E3B', marginBottom: '0.4rem' }}>Or load a previous analysis</h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>Pick up where you left off with a saved packaging specification.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {savedAnalyses.slice(0, 4).map((item) => (
+                  <div key={item.id} onClick={() => loadSavedAnalysis(item)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', cursor: 'pointer', background: 'var(--bg-subtle)' }}>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-main)', marginBottom: '0.15rem' }}>{item.commodityName}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.date} • {item.materialName?.slice(0, 40)}...</div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <span className="badge-emerald" style={{ fontSize: '0.7rem' }}>{item.shelfLife}</span>
+                      <ArrowRight size={14} color="#047857" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {savedAnalyses.length > 4 && (
+                <button className="btn-outline-emerald" style={{ marginTop: '1rem', width: '100%', justifyContent: 'center' }} onClick={() => setActiveView('my_analyses')}>
+                  View All {savedAnalyses.length} Analyses
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -663,25 +703,37 @@ export default function PackagingIntelligenceView() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
               <div style={{ background: '#FFFFFF', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #A7F3D0' }}>
-                <div style={{ fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>✅ What to Buy</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>
+                  <CheckCircle2 size={16} color="#059669" />
+                  <span>What to Buy</span>
+                </div>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   {primaryRecommendation.material.name} — available at Indian packaging converters (Cosmo Films, UFlex, Uflex dealers).
                 </p>
               </div>
               <div style={{ background: '#FFFFFF', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #A7F3D0' }}>
-                <div style={{ fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>💰 Estimated Cost</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>
+                  <Coins size={16} color="#059669" />
+                  <span>Estimated Cost</span>
+                </div>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   About ₹{primaryRecommendation.material.estimatedCostPerUnitInr} per package. Suitable for small batch and FPO-scale procurement.
                 </p>
               </div>
               <div style={{ background: '#FFFFFF', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #A7F3D0' }}>
-                <div style={{ fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>📦 How to Store</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>
+                  <PackageCheck size={16} color="#059669" />
+                  <span>How to Store</span>
+                </div>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   Keep at {foodProfile.temperatureC}°C, {foodProfile.relativeHumidity}% humidity. Expected shelf life: {foodProfile.targetShelfLifeDays} days.
                 </p>
               </div>
               <div style={{ background: '#FFFFFF', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #A7F3D0' }}>
-                <div style={{ fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>♻️ Is it Eco-Friendly?</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, color: '#064E3B', marginBottom: '0.5rem' }}>
+                  <Recycle size={16} color="#059669" />
+                  <span>Is it Eco-Friendly?</span>
+                </div>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   {primaryRecommendation.material.recyclabilityCategory} — {primaryRecommendation.material.recyclabilityCode}
                 </p>

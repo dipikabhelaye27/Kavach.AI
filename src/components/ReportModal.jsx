@@ -66,16 +66,19 @@ export default function ReportModal() {
         <div style={{ padding: '2.5rem 3rem' }}>
           
           {/* Document Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: '1.5rem', borderBottom: '2px solid #064E3B', marginBottom: '2rem' }}>
-            <div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#059669', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                GOVERNMENT OF INDIA • SMART INDIA HACKATHON PS 326
-              </div>
-              <h1 style={{ fontSize: '1.85rem', color: '#064E3B', margin: '0.2rem 0' }}>
-                Food Packaging Technical Intelligence Dossier
-              </h1>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                System: <strong>KAVACH</strong> • <em>Every food needs a Kavach suited to its properties and journey.</em>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1.5rem', borderBottom: '2px solid #064E3B', marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '52px', height: '52px', objectFit: 'contain' }} />
+              <div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#059669', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                  GOVERNMENT OF INDIA • SMART INDIA HACKATHON PS 326
+                </div>
+                <h1 style={{ fontSize: '1.85rem', color: '#064E3B', margin: '0.2rem 0' }}>
+                  Food Packaging Technical Intelligence Dossier
+                </h1>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  System: <strong>KAVACH AI</strong> • <em>Every food needs a Kavach suited to its properties and journey.</em>
+                </div>
               </div>
             </div>
 

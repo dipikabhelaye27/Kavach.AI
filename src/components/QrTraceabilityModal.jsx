@@ -89,12 +89,10 @@ export default function QrTraceabilityModal() {
         
         {/* Modal Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <div style={{ background: '#ECFDF5', padding: '0.45rem', borderRadius: 'var(--radius-sm)', color: '#047857' }}>
-              <QrCode size={20} />
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+            <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
             <div>
-              <h3 style={{ fontSize: '1.2rem', color: '#064E3B' }}>Packaging Solution Finalized & Traceability Tag</h3>
+              <h3 style={{ fontSize: '1.2rem', color: '#064E3B', margin: 0 }}>Packaging Solution Finalized & Traceability Tag</h3>
               <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 Immutable digital traceability record linked to Analysis ID: {record.analysisId}
               </span>

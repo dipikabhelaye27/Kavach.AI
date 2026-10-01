@@ -18,15 +18,18 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   Sliders,
-  HelpCircle
+  HelpCircle,
+  Zap
 } from 'lucide-react';
 import { generateAnalysisId } from '../engine/calculationEngine';
+import { inferFoodCommodityProfile } from '../engine/foodKnowledgeEngine';
 
 export default function ManualInputView() {
   const { foodProfile, setFoodProfile, setActiveView } = useApp();
 
   // Wizard Steps: 1: Food & Form, 2: Environment & Storage, 3: Priorities & Preferences
   const [currentStep, setCurrentStep] = useState(1);
+  const [detectionNotice, setDetectionNotice] = useState(null);
 
   // Local form state initialized from current foodProfile
   const [formData, setFormData] = useState({
@@ -92,6 +95,43 @@ export default function ManualInputView() {
     });
   };
 
+  const handleCommodityNameChange = (name) => {
+    handleFormChange('commodityName', name);
+
+    if (name.trim().length >= 3) {
+      const inferred = inferFoodCommodityProfile(name);
+      if (inferred) {
+        setFormData(prev => ({
+          ...prev,
+          commodityId: inferred.commodityId,
+          category: inferred.category,
+          productForm: inferred.productForm,
+          isFreshProduce: inferred.isFreshProduce,
+          moistureContent: inferred.moistureContent,
+          waterActivity: inferred.waterActivity,
+          fatContent: inferred.fatContent,
+          pH: inferred.pH,
+          respirationRate: inferred.respirationRate,
+          storageType: inferred.storageType,
+          temperatureC: inferred.temperatureC,
+          relativeHumidity: inferred.relativeHumidity,
+          targetShelfLifeDays: inferred.targetShelfLifeDays,
+          transportCondition: inferred.transportCondition,
+          existingPackaging: inferred.existingPackaging,
+          packagingFormat: inferred.packagingFormat
+        }));
+
+        setDetectionNotice({
+          name: inferred.commodityName,
+          category: inferred.category,
+          isFresh: inferred.isFreshProduce,
+          moisture: inferred.moistureContent,
+          fat: inferred.fatContent
+        });
+      }
+    }
+  };
+
   const handleSubmitToReview = () => {
     const newAnalysisId = generateAnalysisId(formData.commodityName);
     
@@ -130,13 +170,10 @@ export default function ManualInputView() {
       
       {/* Step Header */}
       <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-        <span className="badge-emerald" style={{ marginBottom: '0.75rem' }}>
-          Manual Input Mode • Guided Setup
-        </span>
-        <h1 style={{ fontSize: '2.2rem', color: '#064E3B', marginBottom: '0.4rem' }}>
+        <h1 style={{ fontSize: '2.2rem', color: '#064E3B', marginBottom: '0.4rem', fontWeight: 850, letterSpacing: '-0.025em' }}>
           Tell us what you're packaging
         </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', maxWidth: '600px', margin: '0 auto' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', maxWidth: '600px', margin: '0 auto', lineHeight: 1.55 }}>
           Enter only practical details you know. The engine calculates all technical parameters like OTR, WVTR and gas permeation automatically.
         </p>
 
@@ -159,16 +196,17 @@ export default function ManualInputView() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: 700,
+                fontWeight: 750,
                 fontSize: '0.85rem',
                 background: currentStep === s.step ? '#064E3B' : currentStep > s.step ? '#10B981' : 'var(--bg-muted)',
-                color: currentStep >= s.step ? '#FFF' : 'var(--text-muted)'
+                color: currentStep >= s.step ? '#FFF' : 'var(--text-muted)',
+                boxShadow: currentStep === s.step ? '0 3px 10px rgba(6, 78, 59, 0.25)' : 'none'
               }}>
                 {currentStep > s.step ? '✓' : s.step}
               </div>
               <span style={{ 
                 fontSize: '0.85rem', 
-                fontWeight: currentStep === s.step ? 700 : 500,
+                fontWeight: currentStep === s.step ? 750 : 500,
                 color: currentStep === s.step ? '#064E3B' : 'var(--text-muted)'
               }}>
                 {s.label}
@@ -184,14 +222,10 @@ export default function ManualInputView() {
         {/* STEP 1: Product & Form */}
         {currentStep === 1 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', color: '#064E3B' }}>
-              Step 1: Product Identity & Physical Form
-            </h2>
-
             {/* Quick commodity selector pills */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Select standard commodity or type custom name:</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Select Standard Commodity or Enter Any Custom Food</label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.65rem' }}>
                 {FOOD_COMMODITIES.map(c => (
                   <button
                     key={c.id}
@@ -201,17 +235,17 @@ export default function ManualInputView() {
                       background: formData.commodityId === c.id ? '#ECFDF5' : 'var(--bg-muted)',
                       border: formData.commodityId === c.id ? '1.5px solid #059669' : '1px solid var(--border-medium)',
                       color: formData.commodityId === c.id ? '#064E3B' : 'var(--text-secondary)',
-                      padding: '0.4rem 0.8rem',
+                      padding: '0.45rem 0.85rem',
                       borderRadius: 'var(--radius-pill)',
-                      fontSize: '0.85rem',
-                      fontWeight: 600,
+                      fontSize: '0.84rem',
+                      fontWeight: 650,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '0.4rem'
+                      gap: '0.4rem',
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    <span>{c.image}</span>
                     <span>{c.name}</span>
                   </button>
                 ))}
@@ -219,20 +253,53 @@ export default function ManualInputView() {
             </div>
 
             {/* Commodity Name Input */}
-            <div style={{ marginBottom: '1.25rem' }}>
-              <label className="input-label">Food Commodity Name</label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                <label className="form-question-label" style={{ marginBottom: 0 }}>Food Commodity Name</label>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: '#047857', fontWeight: 600 }}>
+                  <Sparkles size={13} color="#059669" />
+                  <span>Smart Auto-Fill: Type any fresh or processed food (e.g. rice, wheat, chicken, mango...)</span>
+                </span>
+              </div>
               <input
                 type="text"
                 className="input-field"
                 value={formData.commodityName}
-                onChange={(e) => handleFormChange('commodityName', e.target.value)}
-                placeholder="e.g. Organic Alphonso Mango, Roasted Cashews, Turmeric Powder"
+                onChange={(e) => handleCommodityNameChange(e.target.value)}
+                placeholder="e.g. Rice, Wheat Grain, Sweet Potato, Fresh Chicken Fillet, Turmeric..."
               />
+              {detectionNotice && (
+                <div style={{
+                  marginTop: '0.65rem',
+                  padding: '0.65rem 0.95rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%)',
+                  border: '1px solid #A7F3D0',
+                  color: '#065F46',
+                  fontSize: '0.82rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.65rem',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                }}>
+                  <Sparkles size={16} color="#059669" style={{ flexShrink: 0 }} />
+                  <div>
+                    <strong>Recognized: {detectionNotice.name}</strong> ({detectionNotice.category})
+                    <span style={{ marginLeft: '0.5rem', color: '#047857' }}>
+                      • Moisture: {detectionNotice.moisture}% • Fat: {detectionNotice.fat}% • Type: {detectionNotice.isFresh ? 'Fresh Living Produce' : 'Processed / Ambient'}
+                    </span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.74rem', color: '#059669', marginTop: '0.2rem' }}>
+                      <Zap size={12} color="#059669" />
+                      <span>Biochemical and storage parameters calibrated automatically below.</span>
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Product Form Grid */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Product Form</label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Physical Product Form</label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
                 {PRODUCT_FORMS.map(pf => {
                   const isSelected = formData.productForm === pf.id;
@@ -249,24 +316,23 @@ export default function ManualInputView() {
                         transition: 'var(--transition-smooth)'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
-                        <span style={{ fontSize: '1.2rem' }}>{pf.icon}</span>
-                        <span style={{ fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)' }}>
-                          {pf.label}
-                        </span>
+                      <div style={{ fontWeight: 750, fontSize: '0.9rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.25rem' }}>
+                        {pf.label}
                       </div>
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{pf.desc}</p>
+                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{pf.desc}</p>
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* Dynamic Product Properties (Only relevant properties asked) */}
-            <div className="card-subtle" style={{ background: 'var(--bg-subtle)', marginBottom: '1.5rem' }}>
+            {/* Dynamic Product Properties */}
+            <div className="card-subtle" style={{ background: 'var(--bg-subtle)', marginBottom: '1.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem' }}>
                 <ShieldCheck size={18} color="#047857" />
-                <h3 style={{ fontSize: '0.95rem', color: '#064E3B' }}>Known Product Attributes (Optional / Auto-Estimated)</h3>
+                <label className="form-question-label" style={{ marginBottom: 0, fontSize: '0.96rem' }}>
+                  Known Product Attributes (Optional / Auto-Estimated)
+                </label>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
@@ -324,13 +390,9 @@ export default function ManualInputView() {
         {/* STEP 2: Storage & Transit */}
         {currentStep === 2 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', color: '#064E3B' }}>
-              Step 2: Storage Conditions & Target Shelf Life
-            </h2>
-
             {/* Storage Type */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Storage Environment Type</label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Storage Environment Type</label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
                 {STORAGE_TYPES.map(st => {
                   const isSelected = formData.storageType === st.id;
@@ -348,13 +410,14 @@ export default function ManualInputView() {
                         borderRadius: 'var(--radius-md)',
                         border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
                         background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        transition: 'var(--transition-smooth)'
                       }}
                     >
-                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
+                      <div style={{ fontWeight: 750, fontSize: '0.9rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
                         {st.label}
                       </div>
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{st.desc}</p>
+                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{st.desc}</p>
                     </div>
                   );
                 })}
@@ -362,11 +425,11 @@ export default function ManualInputView() {
             </div>
 
             {/* Storage Temperature & RH Sliders */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '1.75rem' }}>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                  <label className="input-label">Storage Temperature</label>
-                  <span style={{ fontWeight: 700, color: '#064E3B' }}>{formData.temperatureC}°C</span>
+                  <label className="form-question-label" style={{ marginBottom: 0 }}>Storage Temperature</label>
+                  <span style={{ fontWeight: 750, color: '#064E3B' }}>{formData.temperatureC}°C</span>
                 </div>
                 <input
                   type="range"
@@ -386,8 +449,8 @@ export default function ManualInputView() {
 
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                  <label className="input-label">Relative Humidity (RH)</label>
-                  <span style={{ fontWeight: 700, color: '#064E3B' }}>{formData.relativeHumidity}%</span>
+                  <label className="form-question-label" style={{ marginBottom: 0 }}>Relative Humidity (RH)</label>
+                  <span style={{ fontWeight: 750, color: '#064E3B' }}>{formData.relativeHumidity}%</span>
                 </div>
                 <input
                   type="range"
@@ -406,9 +469,9 @@ export default function ManualInputView() {
             </div>
 
             {/* Target Shelf Life Days */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Target Shelf Life (Days)</label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Target Shelf Life (Days)</label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                 <input
                   type="number"
                   min="1"
@@ -421,20 +484,21 @@ export default function ManualInputView() {
                 <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                   ≈ {(formData.targetShelfLifeDays / 30).toFixed(1)} months
                 </span>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   {[14, 30, 90, 180, 365].map(d => (
                     <button
                       key={d}
                       type="button"
                       onClick={() => handleFormChange('targetShelfLifeDays', d)}
                       style={{
-                        padding: '0.25rem 0.6rem',
+                        padding: '0.3rem 0.65rem',
                         fontSize: '0.78rem',
                         borderRadius: 'var(--radius-pill)',
                         border: '1px solid var(--border-medium)',
                         background: formData.targetShelfLifeDays === d ? '#ECFDF5' : 'var(--bg-surface)',
                         color: formData.targetShelfLifeDays === d ? '#064E3B' : 'var(--text-secondary)',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        fontWeight: 650
                       }}
                     >
                       {d}d
@@ -445,8 +509,8 @@ export default function ManualInputView() {
             </div>
 
             {/* Transportation Conditions */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Transportation & Supply Chain Stress</label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Transportation & Supply Chain Stress</label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
                 {TRANSPORT_CONDITIONS.map(tc => {
                   const isSelected = formData.transportCondition === tc.id;
@@ -459,13 +523,14 @@ export default function ManualInputView() {
                         borderRadius: 'var(--radius-md)',
                         border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
                         background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        transition: 'var(--transition-smooth)'
                       }}
                     >
-                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
+                      <div style={{ fontWeight: 750, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
                         {tc.label}
                       </div>
-                      <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{tc.desc}</p>
+                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>{tc.desc}</p>
                     </div>
                   );
                 })}
@@ -489,13 +554,9 @@ export default function ManualInputView() {
         {/* STEP 3: Priorities & Preferences */}
         {currentStep === 3 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem', color: '#064E3B' }}>
-              Step 3: Business Constraints, Sustainability & Format
-            </h2>
-
             {/* Cost Priority */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Cost Optimization Priority</label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Cost Optimization Priority</label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
                 {COST_PRIORITIES.map(cp => {
                   const isSelected = formData.costPriority === cp.id;
@@ -508,13 +569,14 @@ export default function ManualInputView() {
                         borderRadius: 'var(--radius-md)',
                         border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
                         background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        transition: 'var(--transition-smooth)'
                       }}
                     >
-                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
+                      <div style={{ fontWeight: 750, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
                         {cp.label}
                       </div>
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{cp.desc}</p>
+                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>{cp.desc}</p>
                     </div>
                   );
                 })}
@@ -522,8 +584,8 @@ export default function ManualInputView() {
             </div>
 
             {/* Sustainability Preference */}
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Circularity & Sustainability Preference</label>
+            <div style={{ marginBottom: '1.75rem' }}>
+              <label className="form-question-label">Circularity & Sustainability Preference</label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
                 {SUSTAINABILITY_PREFERENCES.map(sp => {
                   const isSelected = formData.sustainabilityPreference === sp.id;
@@ -536,13 +598,14 @@ export default function ManualInputView() {
                         borderRadius: 'var(--radius-md)',
                         border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
                         background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        transition: 'var(--transition-smooth)'
                       }}
                     >
-                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
+                      <div style={{ fontWeight: 750, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
                         {sp.label}
                       </div>
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{sp.desc}</p>
+                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>{sp.desc}</p>
                     </div>
                   );
                 })}
@@ -550,9 +613,9 @@ export default function ManualInputView() {
             </div>
 
             {/* Packaging Format & Local Material Toggle */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginBottom: '1.75rem' }}>
               <div>
-                <label className="input-label">Preferred Packaging Format</label>
+                <label className="form-question-label">Preferred Packaging Format</label>
                 <select
                   className="select-field"
                   value={formData.packagingFormat}
@@ -560,14 +623,14 @@ export default function ManualInputView() {
                 >
                   {PACKAGING_FORMATS.map(fmt => (
                     <option key={fmt.id} value={fmt.id}>
-                      {fmt.icon} {fmt.label}
+                      {fmt.label}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="input-label">Existing Packaging in Use</label>
+                <label className="form-question-label">Existing Packaging in Use</label>
                 <input
                   type="text"
                   className="input-field"

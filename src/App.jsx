@@ -10,6 +10,7 @@ import PackagingIntelligenceView from './components/PackagingIntelligenceView';
 import ShelfLifeView from './components/ShelfLifeView';
 import CopilotView from './components/CopilotView';
 import MyAnalysesView from './components/MyAnalysesView';
+import AuthView from './components/AuthView';
 import QrTraceabilityModal from './components/QrTraceabilityModal';
 import ReportModal from './components/ReportModal';
 import { Leaf, ShieldCheck, ExternalLink } from 'lucide-react';
@@ -17,13 +18,18 @@ import { Leaf, ShieldCheck, ExternalLink } from 'lucide-react';
 export default function App() {
   const { activeView, setActiveView } = useApp();
 
+  // Dedicated Full-Screen Auth View (no navbar, no footer, non-scrollable)
+  if (activeView === 'auth') {
+    return <AuthView />;
+  }
+
   return (
     <div className="app-layout">
       {/* Navigation */}
       <Navbar />
 
       {/* Main Dynamic View */}
-      <main className="main-content">
+      <main className={`main-content ${activeView === 'copilot' ? 'main-content-copilot' : ''} ${activeView === 'home' ? 'main-content-home' : ''}`}>
         {activeView === 'home' && <HomeView />}
         {activeView === 'manual_input' && <ManualInputView />}
         {activeView === 'upload_input' && <UploadInputView />}
@@ -33,18 +39,21 @@ export default function App() {
         {activeView === 'shelf_life' && <ShelfLifeView />}
         {activeView === 'copilot' && <CopilotView />}
         {activeView === 'my_analyses' && <MyAnalysesView />}
+        {activeView === 'auth' && <AuthView />}
       </main>
 
       {/* Global Modals */}
       <QrTraceabilityModal />
       <ReportModal />
 
-      {/* Footer */}
-      <footer className="no-print" style={{ background: '#FFFFFF', borderTop: '1px solid var(--border-subtle)', padding: '2.5rem 2rem 2rem 2rem', marginTop: 'auto' }}>
+      {/* Footer (omitted on copilot to maintain non-scrollable layout) */}
+      {activeView !== 'copilot' && (
+        <footer className="no-print" style={{ background: '#FFFFFF', borderTop: '1px solid var(--border-subtle)', padding: '2.5rem 2rem 2rem 2rem', marginTop: 'auto' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 800, color: '#064E3B', fontSize: '1.15rem', marginBottom: '0.25rem' }}>
-              <span>KAVACH</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontWeight: 800, color: '#064E3B', fontSize: '1.2rem', marginBottom: '0.35rem' }}>
+              <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
+              <span>KAVACH <span style={{ fontSize: '0.78em', color: '#059669' }}>AI</span></span>
               <span className="badge-emerald" style={{ fontSize: '0.7rem' }}>SIH PS 326</span>
             </div>
             <p style={{ fontSize: '0.85rem', color: '#047857', fontWeight: 600, marginBottom: '0.25rem' }}>
@@ -61,6 +70,7 @@ export default function App() {
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('shelf_life')}>Shelf Life</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('copilot')}>Copilot</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('my_analyses')}>Archive</span>
+            <span style={{ cursor: 'pointer', fontWeight: 600, color: '#059669' }} onClick={() => setActiveView('auth')}>Role Portals & Sign In</span>
           </div>
         </div>
 
@@ -73,6 +83,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      )}
     </div>
   );
 }

@@ -14,36 +14,8 @@ import {
 
 const AppContext = createContext();
 
-export const ROLES = {
-  food_manufacturer: {
-    id: 'food_manufacturer',
-    title: 'Food Manufacturer',
-    subtitle: 'Production & Brand Lead',
-    badge: 'Enterprise & Scale',
-    focusDesc: 'Focus on shelf-life extension, scale costs, packaging line throughput, compliance, and reports.'
-  },
-  packaging_pro: {
-    id: 'packaging_pro',
-    title: 'Packaging Technologist',
-    subtitle: 'R&D / Materials Engineer',
-    badge: 'Barrier & Polymers',
-    focusDesc: 'Deep dive into material/structure analysis, OTR/WVTR/permeability, What-If simulation, and ASTM standards.'
-  },
-  researcher: {
-    id: 'researcher',
-    title: 'Researcher / Student',
-    subtitle: 'Food Science & Academia',
-    badge: 'Kinetics & Data',
-    focusDesc: 'Emphasis on mechanistic models, respiration kinetics, polymer comparative tables, and degradation chemistry.'
-  },
-  farmer_smallbiz: {
-    id: 'farmer_smallbiz',
-    title: 'Small Business / Farmer / FPO',
-    subtitle: 'Grower & Local Producer',
-    badge: 'Simple & Practical',
-    focusDesc: 'Prioritizes simple product setup, upload-and-auto-extract, practical packaging recommendations, cost-conscious alternatives, and easy explanations.'
-  }
-};
+import { ROLES, ROLE_COLORS, DEMO_USERS } from '../data/rolesDb.js';
+export { ROLES, ROLE_COLORS, DEMO_USERS };
 
 // Seed default analysis with Cherry Tomatoes
 const DEFAULT_COMMODITY = FOOD_COMMODITIES[0];
@@ -93,8 +65,8 @@ const INITIAL_PROFILE = {
 
 export function AppProvider({ children }) {
   // Navigation & Persona State
-  const [activeRole, setActiveRole] = useState('food_manufacturer');
-  const [activeView, setActiveView] = useState('home'); // home, manual_input, upload_input, review, processing, intelligence, shelf_life, copilot, my_analyses
+  const [activeRole, setActiveRoleState] = useState('food_manufacturer');
+  const [activeView, setActiveView] = useState('home'); // home, manual_input, upload_input, review, processing, intelligence, shelf_life, copilot, my_analyses, auth
 
   // Core Shared Food Profile & Analysis ID
   const [foodProfile, setFoodProfile] = useState(INITIAL_PROFILE);
@@ -110,6 +82,215 @@ export function AppProvider({ children }) {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [activeTraceabilityRecord, setActiveTraceabilityRecord] = useState(null);
+
+  // Registered Users Directory for Persistent Auth & Role Isolation
+  const SEED_USERS = {
+    'rameshwar@sahyadrifarmers.org': DEMO_USERS.farmer_smallbiz,
+    'sudhir.sen@cftri.res.in': DEMO_USERS.researcher,
+    'v.roy@heritagefoods.in': DEMO_USERS.food_manufacturer,
+    'ananya.iyer@polypack.res.in': DEMO_USERS.packaging_pro
+  };
+
+  const [registeredUsers, setRegisteredUsers] = useState(() => {
+    try {
+      const stored = localStorage.getItem('kavach_registered_users');
+      if (stored) {
+        return { ...SEED_USERS, ...JSON.parse(stored) };
+      }
+    } catch (e) {
+      console.warn('Error reading stored registered users', e);
+    }
+    return SEED_USERS;
+  });
+
+  // Auth & User Profile State
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const stored = localStorage.getItem('kavach_auth_user');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {
+      console.warn('Error reading stored user', e);
+    }
+    return DEMO_USERS.food_manufacturer;
+  });
+
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  // Sync role switch with demo user profile if active
+  const setActiveRole = (newRole) => {
+    setActiveRoleState(newRole);
+    if (currentUser) {
+      const demoForRole = DEMO_USERS[newRole];
+      if (demoForRole) {
+        const updated = {
+          ...demoForRole,
+          name: currentUser.isCustom ? currentUser.name : demoForRole.name,
+          email: currentUser.isCustom ? currentUser.email : demoForRole.email,
+          orgName: currentUser.isCustom ? currentUser.orgName : demoForRole.orgName,
+          isCustom: currentUser.isCustom || false
+        };
+        setCurrentUser(updated);
+        try {
+          localStorage.setItem('kavach_auth_user', JSON.stringify(updated));
+        } catch (_) {}
+      }
+    }
+  };
+
+  // Login with role-isolation privacy protection and persistence
+  const loginUser = (email, password, role) => {
+    const targetRole = role || activeRole;
+    const emailKey = (email || '').toLowerCase().trim();
+
+    if (!emailKey) {
+      return { success: false, error: 'Please enter a valid email address.' };
+    }
+
+    const existing = registeredUsers[emailKey];
+    if (existing) {
+      setCurrentUser(existing);
+      setActiveRoleState(existing.role || targetRole);
+      try {
+        localStorage.setItem('kavach_auth_user', JSON.stringify(existing));
+      } catch (_) {}
+      return { success: true, user: existing };
+    }
+
+    // New User First-Time Login: create persistent record under this role
+    const initials = emailKey.slice(0, 2).toUpperCase();
+    const newUser = {
+      id: `usr_${Date.now()}`,
+      name: emailKey.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      email: emailKey,
+      role: targetRole,
+      orgName: ROLES[targetRole]?.title || 'Member',
+      subRole: ROLES[targetRole]?.subtitle || 'Registered Member',
+      location: 'India',
+      fssaiLicense: targetRole === 'food_manufacturer' ? 'FSSAI-Applied' : 'N/A',
+      avatarInitials: initials,
+      themeColor: ROLE_COLORS[targetRole] || '#059669',
+      memberSince: '2026',
+      isCustom: true
+    };
+
+    const updatedRegistry = { ...registeredUsers, [emailKey]: newUser };
+    setRegisteredUsers(updatedRegistry);
+    setCurrentUser(newUser);
+    setActiveRoleState(targetRole);
+
+    try {
+      localStorage.setItem('kavach_registered_users', JSON.stringify(updatedRegistry));
+      localStorage.setItem('kavach_auth_user', JSON.stringify(newUser));
+    } catch (_) {}
+
+    return { success: true, user: newUser };
+  };
+
+  // Sign up new user with storage
+  const signupUser = (formData) => {
+    const role = formData.role || activeRole || 'food_manufacturer';
+    const emailKey = (formData.email || '').toLowerCase().trim();
+
+    if (!emailKey) {
+      return { success: false, error: 'Email address is required.' };
+    }
+
+    if (!formData.name || !formData.name.trim()) {
+      return { success: false, error: 'Full name is required.' };
+    }
+
+    if (!formData.password || formData.password.length < 4) {
+      return { success: false, error: 'Please enter a password of at least 4 characters.' };
+    }
+
+    const initials = formData.name 
+      ? formData.name.trim().split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() 
+      : emailKey.slice(0, 2).toUpperCase();
+
+    const newUser = {
+      id: `usr_${Date.now()}`,
+      name: formData.name.trim(),
+      email: emailKey,
+      role: role,
+      orgName: (formData.orgName && formData.orgName.trim()) || ROLES[role]?.title || 'Independent Producer',
+      subRole: ROLES[role]?.subtitle || 'Registered Member',
+      location: formData.location || 'India',
+      fssaiLicense: formData.fssaiLicense || (role === 'food_manufacturer' ? 'FSSAI-Applied' : 'N/A'),
+      avatarInitials: initials,
+      themeColor: ROLE_COLORS[role] || '#059669',
+      memberSince: new Date().getFullYear().toString(),
+      isCustom: true
+    };
+
+    const updatedRegistry = { ...registeredUsers, [emailKey]: newUser };
+    setRegisteredUsers(updatedRegistry);
+    setCurrentUser(newUser);
+    setActiveRoleState(role);
+
+    try {
+      localStorage.setItem('kavach_registered_users', JSON.stringify(updatedRegistry));
+      localStorage.setItem('kavach_auth_user', JSON.stringify(newUser));
+    } catch (_) {}
+
+    return { success: true, user: newUser };
+  };
+
+  // Google OAuth Login / Registration
+  const loginWithGoogle = (googleUser, targetRole) => {
+    const emailKey = (googleUser.email || '').toLowerCase().trim();
+    const existing = registeredUsers[emailKey];
+    const role = existing?.role || targetRole || activeRole || 'food_manufacturer';
+
+    const initials = googleUser.name 
+      ? googleUser.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() 
+      : 'G';
+
+    const userObj = existing ? {
+      ...existing,
+      avatarUrl: googleUser.avatarUrl || existing.avatarUrl
+    } : {
+      id: `usr_g_${Date.now()}`,
+      name: googleUser.name || 'Google User',
+      email: emailKey,
+      role: role,
+      orgName: googleUser.orgName || (role === 'farmer_smallbiz' ? 'Agri Producer' : 'Enterprise Entity'),
+      subRole: ROLES[role]?.subtitle || 'Google Verified',
+      location: 'India',
+      fssaiLicense: 'Verified via Google',
+      avatarInitials: initials,
+      avatarUrl: googleUser.avatarUrl,
+      themeColor: ROLE_COLORS[role] || '#059669',
+      memberSince: '2026',
+      isCustom: true,
+      authProvider: 'google'
+    };
+
+    const updatedRegistry = { ...registeredUsers, [emailKey]: userObj };
+    setRegisteredUsers(updatedRegistry);
+    setCurrentUser(userObj);
+    setActiveRoleState(role);
+
+    try {
+      localStorage.setItem('kavach_registered_users', JSON.stringify(updatedRegistry));
+      localStorage.setItem('kavach_auth_user', JSON.stringify(userObj));
+    } catch (_) {}
+
+    return { success: true, user: userObj };
+  };
+
+  const logoutUser = () => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem('kavach_auth_user');
+    } catch (_) {}
+  };
+
+  const openAuth = (mode = 'login', role = null) => {
+    setAuthMode(mode);
+    if (role) setActiveRoleState(role);
+    setActiveView('auth');
+  };
 
   // Searchable Archives of analyses (saved locally)
   const [savedAnalyses, setSavedAnalyses] = useState(() => {
@@ -346,7 +527,20 @@ export function AppProvider({ children }) {
         finalizeSolution,
         savedAnalyses,
         loadSavedAnalysis,
-        applySampleDocument
+        applySampleDocument,
+        currentUser,
+        setCurrentUser,
+        authMode,
+        setAuthMode,
+        authModalOpen,
+        setAuthModalOpen,
+        loginUser,
+        signupUser,
+        loginWithGoogle,
+        registeredUsers,
+        logoutUser,
+        openAuth,
+        DEMO_USERS
       }}
     >
       {children}

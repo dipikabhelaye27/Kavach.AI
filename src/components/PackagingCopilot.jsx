@@ -75,10 +75,12 @@ export default function PackagingCopilot({ isStandalone = false }) {
         style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <div style={{ background: '#CCFBF1', padding: '0.45rem', borderRadius: 'var(--radius-md)', color: '#0F766E' }}>
-            <Bot size={20} />
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <img 
+            src="/assets/kavach-emblem.png" 
+            alt="KAVACH" 
+            style={{ width: '32px', height: '32px', objectFit: 'contain' }} 
+          />
           <div>
             <h3 style={{ fontSize: '1.05rem', color: '#0F766E' }}>Contextual Packaging Copilot</h3>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>

@@ -6,7 +6,7 @@ export const FOOD_COMMODITIES = [
     category: 'Fresh Fruits & Vegetables',
     defaultForm: 'fresh',
     isFreshProduce: true,
-    image: '🍅',
+    image: null,
     typicalMoisture: 94.2,
     waterActivity: 0.99,
     fatContent: 0.2,
@@ -43,7 +43,7 @@ export const FOOD_COMMODITIES = [
     category: 'Fresh Fruits & Vegetables',
     defaultForm: 'fresh',
     isFreshProduce: true,
-    image: '🥭',
+    image: null,
     typicalMoisture: 82.5,
     waterActivity: 0.98,
     fatContent: 0.4,
@@ -75,12 +75,79 @@ export const FOOD_COMMODITIES = [
     baselinePackaging: 'CFB Corrugated box with paper shredding (10-12 days)'
   },
   {
-    id: 'roasted_cashews',
-    name: 'Roasted Spiced Cashews',
+    id: 'sweet_potato',
+    name: 'Fresh Sweet Potato',
+    aliases: ['sweetpotato', 'sweet potato', 'shakarkand', 'tuber', 'ipomoea batatas', 'ratallu'],
+    category: 'Fresh Fruits & Vegetables',
+    defaultForm: 'fresh',
+    isFreshProduce: true,
+    image: null,
+    typicalMoisture: 77.2,
+    waterActivity: 0.98,
+    fatContent: 0.15,
+    pH: 5.9,
+    vulnerabilities: [
+      'Skin abrasion and surface wounding triggers fungal black rot (Ceratocystis fimbriata) and rhizopus soft rot',
+      'Extreme chilling injury when stored below 12°C: causes internal breakdown, hard-core defect, and discoloration',
+      'High transpiration rate leads to rapid weight loss, root shrinkage, and pithiness in unhumidified air',
+      'Anaerobic conditions (< 2% O2) trigger alcohol fermentation, off-odors, and internal tissue necrosis'
+    ],
+    respirationData: {
+      respirationRate_4C: 12.0, // Stored safely at 13-15°C: ~18-24 mg CO2/kg·h
+      respirationRate_20C: 38.0,
+      respirationClass: 'Moderate',
+      respiratoryQuotient: 1.0,
+      o2LowerLimit: 3.0,
+      co2UpperLimit: 7.0,
+      optimalGasMix: { o2: '3 - 5%', co2: '4 - 7%', n2: '88 - 93%' },
+      antiFogRequired: true,
+      microPerforationNeed: 'Precision breathable perforated liner or anti-fog vented packaging to prevent moisture condensation'
+    },
+    defaultStorage: {
+      type: 'ambient',
+      temperatureC: 15,
+      relativeHumidity: 85,
+      targetShelfLifeDays: 50,
+      transportCondition: 'local_ambient'
+    },
+    baselinePackaging: 'Open gunny bag / jute sack (15-20 days, high shrinkage & sprouting)'
+  },
+  {
+    id: 'chakali_murukku',
+    name: 'Crispy Spiced Chakali (Murukku)',
+    aliases: ['chakali', 'chakli', 'murukku', 'fried chakali', 'bhajani chakali'],
     category: 'Processed & Snacks',
     defaultForm: 'processed',
     isFreshProduce: false,
-    image: '🥜',
+    image: null,
+    typicalMoisture: 2.2,
+    waterActivity: 0.24,
+    fatContent: 28.5,
+    pH: 6.2,
+    vulnerabilities: [
+      'High fried lipid content (~28.5%) subject to rapid oxidative rancidity and off-flavor upon oxygen contact',
+      'Extreme crispness loss and sogginess if moisture content exceeds critical threshold of 3.8% (aw > 0.35)',
+      'Fragile spiral ring geometry highly prone to crushing and mechanical breakage during transport',
+      'Light transmission accelerates photo-oxidation and rancid taste profile'
+    ],
+    respirationData: null,
+    defaultStorage: {
+      type: 'ambient',
+      temperatureC: 25,
+      relativeHumidity: 65,
+      targetShelfLifeDays: 120,
+      transportCondition: 'long_haul_ambient'
+    },
+    baselinePackaging: 'Single layer unprinted polythene / plain PP pouch (25-30 days, soggy and rancid)'
+  },
+  {
+    id: 'roasted_cashews',
+    name: 'Roasted Spiced Cashews',
+    aliases: ['cashews', 'roasted cashews', 'kaju'],
+    category: 'Processed & Snacks',
+    defaultForm: 'processed',
+    isFreshProduce: false,
+    image: null,
     typicalMoisture: 2.8,
     waterActivity: 0.30,
     fatContent: 46.5,
@@ -107,7 +174,7 @@ export const FOOD_COMMODITIES = [
     category: 'Powders & Granules',
     defaultForm: 'powder_granules',
     isFreshProduce: false,
-    image: '🥛',
+    image: null,
     typicalMoisture: 3.2,
     waterActivity: 0.22,
     fatContent: 26.5,
@@ -134,7 +201,7 @@ export const FOOD_COMMODITIES = [
     category: 'Powders & Granules',
     defaultForm: 'powder_granules',
     isFreshProduce: false,
-    image: '🌿',
+    image: null,
     typicalMoisture: 8.5,
     waterActivity: 0.45,
     fatContent: 5.1,
@@ -161,7 +228,7 @@ export const FOOD_COMMODITIES = [
     category: 'Dairy & Liquids',
     defaultForm: 'ready_to_eat',
     isFreshProduce: false,
-    image: '🧀',
+    image: null,
     typicalMoisture: 55.0,
     waterActivity: 0.97,
     fatContent: 22.0,
@@ -188,7 +255,7 @@ export const FOOD_COMMODITIES = [
     category: 'Processed & Snacks',
     defaultForm: 'processed',
     isFreshProduce: false,
-    image: '🥔',
+    image: null,
     typicalMoisture: 1.5,
     waterActivity: 0.18,
     fatContent: 33.0,
@@ -215,7 +282,7 @@ export const FOOD_COMMODITIES = [
     category: 'Fresh Fruits & Vegetables',
     defaultForm: 'cut_minimally_processed',
     isFreshProduce: true,
-    image: '🥗',
+    image: null,
     typicalMoisture: 95.0,
     waterActivity: 0.99,
     fatContent: 0.1,
@@ -252,7 +319,7 @@ export const FOOD_COMMODITIES = [
     category: 'Dairy & Liquids',
     defaultForm: 'liquid',
     isFreshProduce: false,
-    image: '🌻',
+    image: null,
     typicalMoisture: 0.1,
     waterActivity: 0.05,
     fatContent: 99.8,
@@ -285,12 +352,12 @@ export const COMMODITY_CATEGORIES = [
 ];
 
 export const PRODUCT_FORMS = [
-  { id: 'fresh', label: 'Fresh (Whole produce)', icon: '🌱', desc: 'Living tissue with ongoing respiration and moisture exchange' },
-  { id: 'cut_minimally_processed', label: 'Cut / Minimally Processed', icon: '🔪', desc: 'Pre-cut, peeled or diced with wound respiration and browning risk' },
-  { id: 'processed', label: 'Processed / Cooked / Baked', icon: '🍪', desc: 'Thermally treated, roasted, fried or extruded foods' },
-  { id: 'powder_granules', label: 'Powder / Granules', icon: '🧂', desc: 'Hygroscopic ground foods sensitive to moisture caking and oxidation' },
-  { id: 'liquid', label: 'Liquid / Viscous / Puree', icon: '🧃', desc: 'Beverages, oils, pastes and syrups requiring hermetic seal and barrier' },
-  { id: 'ready_to_eat', label: 'Ready-to-Eat / Chilled Meal', icon: '🍱', desc: 'Prepared fresh meals requiring strict microbial & syneresis control' }
+  { id: 'fresh', label: 'Fresh (Whole produce)', desc: 'Living tissue with ongoing respiration and moisture exchange' },
+  { id: 'cut_minimally_processed', label: 'Cut / Minimally Processed', desc: 'Pre-cut, peeled or diced with wound respiration and browning risk' },
+  { id: 'processed', label: 'Processed / Cooked / Baked', desc: 'Thermally treated, roasted, fried or extruded foods' },
+  { id: 'powder_granules', label: 'Powder / Granules', desc: 'Hygroscopic ground foods sensitive to moisture caking and oxidation' },
+  { id: 'liquid', label: 'Liquid / Viscous / Puree', desc: 'Beverages, oils, pastes and syrups requiring hermetic seal and barrier' },
+  { id: 'ready_to_eat', label: 'Ready-to-Eat / Chilled Meal', desc: 'Prepared fresh meals requiring strict microbial & syneresis control' }
 ];
 
 export const STORAGE_TYPES = [
@@ -321,10 +388,10 @@ export const SUSTAINABILITY_PREFERENCES = [
 ];
 
 export const PACKAGING_FORMATS = [
-  { id: 'standup_pouch', label: 'Stand-Up Zipper Pouch (Doypack)', icon: '🛍️' },
-  { id: 'pillow_pouch', label: 'Pillow Pouch / Fin-Seal Bag', icon: '👝' },
-  { id: 'thermoformed_tray', label: 'Rigid Tray with Top Seal Film', icon: '🍱' },
-  { id: 'vacuum_pack', label: 'Vacuum Skin / Flat Vacuum Pouch', icon: '📦' },
-  { id: 'clamshell_punched', label: 'Ventilated Clamshell / punnet', icon: '🍓' },
-  { id: 'bottle_jar', label: 'Rigid Bottle / Wide-Mouth Jar', icon: '🧴' }
+  { id: 'standup_pouch', label: 'Stand-Up Zipper Pouch (Doypack)' },
+  { id: 'pillow_pouch', label: 'Pillow Pouch / Fin-Seal Bag' },
+  { id: 'thermoformed_tray', label: 'Rigid Tray with Top Seal Film' },
+  { id: 'vacuum_pack', label: 'Vacuum Skin / Flat Vacuum Pouch' },
+  { id: 'clamshell_punched', label: 'Ventilated Clamshell / punnet' },
+  { id: 'bottle_jar', label: 'Rigid Bottle / Wide-Mouth Jar' }
 ];

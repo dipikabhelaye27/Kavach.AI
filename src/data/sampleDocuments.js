@@ -123,6 +123,117 @@ Client Requirement: High oxygen & moisture barrier, nitrogen flushing capability
     }
   },
   {
+    id: 'doc_sweet_potato_spec',
+    fileName: 'LabReport_FreshSweetPotato_PostHarvest_LotSP22.pdf',
+    fileType: 'pdf',
+    fileSize: '460 KB',
+    organization: 'ICAR - Central Tuber Crops Research Institute (CTCRI)',
+    documentDate: '2026-09-02',
+    documentTitle: 'Post-Harvest Physiological Assessment: Fresh Sweet Potato (Ipomoea batatas)',
+    previewSnippet: `ICAR-CTCRI POST-HARVEST PHYSIOLOGY LAB REPORT
+Commodity: Fresh Sweet Potato (Orange-Fleshed, Beauregard Selection)
+Physical Form: Whole fresh tuber | Initial Moisture Content: 77.2% ± 0.4%
+Water Activity (aw): 0.982 | Total Fat: 0.15% | pH: 5.92
+Respiration Rate @ 15°C: 22.5 mg CO2/kg·h | @ 25°C: 46.0 mg CO2/kg·h
+Chilling Injury Critical Floor: Do NOT store below 12.5°C (internal breakdown defect)
+Storage Target: Cool ambient 14°C - 16°C | Relative Humidity: 85% - 90%
+Target Shelf Life: 60 Days | Transport: Local & Inter-state truck transit
+Vulnerabilities: Sprouting, skin abrasion, black rot decay, transpiration shrinkage
+Requirement: Micro-perforated anti-fog breathable film preventing condensation`,
+    extractedProfile: {
+      commodityName: 'Fresh Sweet Potato',
+      commodityId: 'sweet_potato',
+      productForm: 'fresh',
+      isFreshProduce: true,
+      moistureContent: 77.2,
+      waterActivity: 0.98,
+      fatContent: 0.15,
+      pH: 5.92,
+      respirationRate: 22.5,
+      storageType: 'ambient',
+      temperatureC: 15,
+      relativeHumidity: 88,
+      targetShelfLifeDays: 60,
+      transportCondition: 'local_ambient',
+      costPriority: 'budget',
+      sustainabilityPreference: 'recyclable_mono',
+      existingPackaging: 'Open gunny bag / jute sack',
+      packagingFormat: 'thermoformed_tray',
+      localMaterialPreference: true,
+      provenance: {
+        commodityName: 'document-derived',
+        productForm: 'document-derived',
+        moistureContent: 'document-derived',
+        waterActivity: 'document-derived',
+        fatContent: 'document-derived',
+        pH: 'document-derived',
+        respirationRate: 'document-derived',
+        storageType: 'document-derived',
+        temperatureC: 'document-derived',
+        relativeHumidity: 'document-derived',
+        targetShelfLifeDays: 'document-derived',
+        transportCondition: 'document-derived'
+      },
+      uncertainFields: ['costPriority']
+    }
+  },
+  {
+    id: 'doc_chakali_spec',
+    fileName: 'QualityCert_CrispyFriedChakali_Nutritional_NABL.pdf',
+    fileType: 'pdf',
+    fileSize: '510 KB',
+    organization: 'National Accreditation Board Testing Laboratory (NABL Food Division)',
+    documentDate: '2026-08-28',
+    documentTitle: 'Quality Standard Certification: Traditional Crispy Fried Chakali (Murukku)',
+    previewSnippet: `NABL CERTIFICATE OF FOOD TESTING & NUTRITIONAL ANALYSIS
+Product: Traditional Crispy Rice-Gram Chakali (Deep Fried Savory Snack)
+Physical Form: Processed extruded fried snack | Crispness Index: 9.2/10
+Moisture Content: 2.2% w/w (Critical upper soggy limit: 3.8%)
+Total Lipid / Fat Content: 28.5% (Refined vegetable oil fried)
+Free Fatty Acids (FFA): 0.22% | Peroxide Value: 1.4 meq/kg
+Water Activity (aw): 0.24 at 25°C | pH: 6.2
+Vulnerabilities: High fat oxidation (rancidity), moisture crispness loss, breakage
+Target Shelf Life: 120 Days (4 Months) | Storage: Ambient 25°C - 30°C
+Current Packaging: 25µm poly bag without gas flush (Stale & soggy in 25 days)
+Target Packaging: High moisture & oxygen barrier, nitrogen flush MAP capability`,
+    extractedProfile: {
+      commodityName: 'Crispy Spiced Chakali (Murukku)',
+      commodityId: 'chakali_murukku',
+      productForm: 'processed',
+      isFreshProduce: false,
+      moistureContent: 2.2,
+      waterActivity: 0.24,
+      fatContent: 28.5,
+      pH: 6.2,
+      respirationRate: null,
+      storageType: 'ambient',
+      temperatureC: 25,
+      relativeHumidity: 65,
+      targetShelfLifeDays: 120,
+      transportCondition: 'long_haul_ambient',
+      costPriority: 'balanced',
+      sustainabilityPreference: 'recyclable_mono',
+      existingPackaging: 'Single 25µm poly bag without gas flush',
+      packagingFormat: 'standup_pouch',
+      localMaterialPreference: true,
+      provenance: {
+        commodityName: 'document-derived',
+        productForm: 'document-derived',
+        moistureContent: 'document-derived',
+        waterActivity: 'document-derived',
+        fatContent: 'document-derived',
+        pH: 'document-derived',
+        respirationRate: 'document-derived',
+        storageType: 'document-derived',
+        temperatureC: 'document-derived',
+        relativeHumidity: 'document-derived',
+        targetShelfLifeDays: 'document-derived',
+        transportCondition: 'document-derived'
+      },
+      uncertainFields: ['sustainabilityPreference']
+    }
+  },
+  {
     id: 'doc_turmeric_spec',
     fileName: 'TechnicalSpec_OrganicTurmericPowder_SpicesBoard.pdf',
     fileType: 'pdf',
