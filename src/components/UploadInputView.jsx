@@ -8,6 +8,7 @@ import {
   Sparkles, 
   AlertCircle, 
   ArrowRight, 
+  ArrowLeft,
   Loader2, 
   Eye, 
   FileSpreadsheet,
@@ -218,6 +219,19 @@ export default function UploadInputView() {
       boxSizing: 'border-box'
     }}>
       
+      {/* Top Navigation Back Button */}
+      <div style={{ marginBottom: '1rem' }}>
+        <button 
+          type="button"
+          className="btn-secondary" 
+          onClick={() => setActiveView('intelligence')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.42rem 0.85rem', fontSize: '0.84rem' }}
+        >
+          <ArrowLeft size={15} />
+          <span>Back to Packaging Intelligence</span>
+        </button>
+      </div>
+
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
         <h1 style={{ fontSize: '2.1rem', color: '#064E3B', margin: '0 0 0.45rem 0', fontWeight: 850, letterSpacing: '-0.025em' }}>

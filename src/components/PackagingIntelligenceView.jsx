@@ -37,7 +37,8 @@ export default function PackagingIntelligenceView() {
     finalizeSolution,
     setIsReportModalOpen,
     savedAnalyses,
-    loadSavedAnalysis
+    loadSavedAnalysis,
+    resetFoodProfile
   } = useApp();
 
   const roleMeta = ROLES[activeRole] || ROLES.food_manufacturer;
@@ -60,7 +61,10 @@ export default function PackagingIntelligenceView() {
               No active analysis yet. Tell KAVACH what you're packaging and we'll determine the optimal material, barrier requirements, shelf-life projection, and sustainability impact.
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-              <button className="pi-btn-start-hero" onClick={() => setActiveView('manual_input')}>
+              <button className="pi-btn-start-hero" onClick={() => {
+                resetFoodProfile();
+                setActiveView('manual_input');
+              }}>
                 <PlusCircle size={20} />
                 <span>Start New Analysis</span>
               </button>

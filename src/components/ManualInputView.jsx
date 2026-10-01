@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
   FOOD_COMMODITIES, 
@@ -19,7 +19,8 @@ import {
   CheckCircle2, 
   Sliders,
   HelpCircle,
-  Zap
+  Zap,
+  Info
 } from 'lucide-react';
 import { generateAnalysisId } from '../engine/calculationEngine';
 import { inferFoodCommodityProfile } from '../engine/foodKnowledgeEngine';
@@ -30,29 +31,35 @@ export default function ManualInputView() {
   // Wizard Steps: 1: Food & Form, 2: Environment & Storage, 3: Priorities & Preferences
   const [currentStep, setCurrentStep] = useState(1);
   const [detectionNotice, setDetectionNotice] = useState(null);
+  const [step1Error, setStep1Error] = useState(null);
 
-  // Local form state initialized from current foodProfile
+  // Scroll to top whenever step changes so user starts at the top of the next page/step
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }, [currentStep]);
+
+  // Clean form state: start empty unless user previously edited this session
   const [formData, setFormData] = useState({
-    commodityName: foodProfile.commodityName || 'Cherry Tomatoes',
-    commodityId: foodProfile.commodityId || 'cherry_tomato',
-    category: foodProfile.category || 'Fresh Fruits & Vegetables',
-    productForm: foodProfile.productForm || 'fresh',
-    isFreshProduce: foodProfile.isFreshProduce ?? true,
-    moistureContent: foodProfile.moistureContent ?? 94.2,
-    waterActivity: foodProfile.waterActivity ?? 0.99,
-    fatContent: foodProfile.fatContent ?? 0.2,
-    pH: foodProfile.pH ?? 4.4,
-    respirationRate: foodProfile.respirationRate ?? 18.5,
-    storageType: foodProfile.storageType || 'chilled',
-    temperatureC: foodProfile.temperatureC ?? 8,
-    relativeHumidity: foodProfile.relativeHumidity ?? 90,
-    targetShelfLifeDays: foodProfile.targetShelfLifeDays ?? 16,
-    transportCondition: foodProfile.transportCondition || 'cold_chain',
-    costPriority: foodProfile.costPriority || 'balanced',
-    sustainabilityPreference: foodProfile.sustainabilityPreference || 'recyclable_mono',
-    existingPackaging: foodProfile.existingPackaging || 'Plastic clamshell with large punch holes',
-    packagingFormat: foodProfile.packagingFormat || 'thermoformed_tray',
-    localMaterialPreference: foodProfile.localMaterialPreference ?? true
+    commodityName: foodProfile?.userEdited ? (foodProfile.commodityName || '') : '',
+    commodityId: foodProfile?.userEdited ? (foodProfile.commodityId || null) : null,
+    category: foodProfile?.userEdited ? (foodProfile.category || '') : '',
+    productForm: foodProfile?.userEdited ? (foodProfile.productForm || '') : '',
+    isFreshProduce: foodProfile?.userEdited ? (foodProfile.isFreshProduce ?? false) : false,
+    moistureContent: foodProfile?.userEdited ? (foodProfile.moistureContent ?? '') : '',
+    waterActivity: foodProfile?.userEdited ? (foodProfile.waterActivity ?? '') : '',
+    fatContent: foodProfile?.userEdited ? (foodProfile.fatContent ?? '') : '',
+    pH: foodProfile?.userEdited ? (foodProfile.pH ?? '') : '',
+    respirationRate: foodProfile?.userEdited ? (foodProfile.respirationRate ?? null) : null,
+    storageType: foodProfile?.userEdited ? (foodProfile.storageType || '') : '',
+    temperatureC: foodProfile?.userEdited ? (foodProfile.temperatureC ?? 25) : 25,
+    relativeHumidity: foodProfile?.userEdited ? (foodProfile.relativeHumidity ?? 65) : 65,
+    targetShelfLifeDays: foodProfile?.userEdited ? (foodProfile.targetShelfLifeDays ?? '') : '',
+    transportCondition: foodProfile?.userEdited ? (foodProfile.transportCondition || '') : '',
+    costPriority: foodProfile?.userEdited ? (foodProfile.costPriority || 'balanced') : 'balanced',
+    sustainabilityPreference: foodProfile?.userEdited ? (foodProfile.sustainabilityPreference || 'recyclable_mono') : 'recyclable_mono',
+    existingPackaging: foodProfile?.userEdited ? (foodProfile.existingPackaging || '') : '',
+    packagingFormat: foodProfile?.userEdited ? (foodProfile.packagingFormat || 'standup_pouch') : 'standup_pouch',
+    localMaterialPreference: foodProfile?.userEdited ? (foodProfile.localMaterialPreference ?? true) : true
   });
 
   // When user selects a known commodity, auto-populate estimated baseline values
@@ -60,6 +67,7 @@ export default function ManualInputView() {
     const found = FOOD_COMMODITIES.find(c => c.id === comId);
     if (!found) return;
 
+    setStep1Error(null);
     setFormData(prev => ({
       ...prev,
       commodityId: found.id,
@@ -79,6 +87,14 @@ export default function ManualInputView() {
       transportCondition: found.defaultStorage.transportCondition,
       existingPackaging: found.baselinePackaging
     }));
+
+    setDetectionNotice({
+      name: found.name,
+      category: found.category,
+      isFresh: found.isFreshProduce,
+      moisture: found.typicalMoisture,
+      fat: found.fatContent
+    });
   };
 
   const handleFormChange = (field, value) => {
@@ -97,6 +113,7 @@ export default function ManualInputView() {
 
   const handleCommodityNameChange = (name) => {
     handleFormChange('commodityName', name);
+    if (step1Error) setStep1Error(null);
 
     if (name.trim().length >= 3) {
       const inferred = inferFoodCommodityProfile(name);
@@ -129,47 +146,90 @@ export default function ManualInputView() {
           fat: inferred.fatContent
         });
       }
+    } else {
+      setDetectionNotice(null);
+      setFormData(prev => ({
+        ...prev,
+        commodityId: null
+      }));
     }
   };
 
+  const handleNextToStep2 = () => {
+    if (!formData.commodityName || !formData.commodityName.trim()) {
+      setStep1Error('Please enter a food commodity name or select one above to proceed.');
+      return;
+    }
+    setStep1Error(null);
+    setCurrentStep(2);
+  };
+
   const handleSubmitToReview = () => {
+    if (!formData.commodityName || !formData.commodityName.trim()) {
+      setCurrentStep(1);
+      setStep1Error('Please enter a food commodity name.');
+      return;
+    }
+
+    const resolvedProductForm = formData.productForm || 'processed';
+    const resolvedStorageType = formData.storageType || 'ambient';
+    const resolvedTransport = formData.transportCondition || 'ambient_dry';
+    const resolvedShelfLife = formData.targetShelfLifeDays ? Number(formData.targetShelfLifeDays) : 90;
+    const resolvedMoisture = formData.moistureContent !== '' ? Number(formData.moistureContent) : 12;
+    const resolvedFat = formData.fatContent !== '' ? Number(formData.fatContent) : 2;
+
     const newAnalysisId = generateAnalysisId(formData.commodityName);
     
     // Mark provenance: user-provided vs engine-estimated
     const provenance = {
       commodityName: 'user-provided',
-      productForm: 'user-provided',
-      moistureContent: 'user-provided',
+      productForm: formData.productForm ? 'user-provided' : 'engine-estimated',
+      moistureContent: formData.moistureContent !== '' ? 'user-provided' : 'engine-estimated',
       waterActivity: 'engine-estimated',
-      fatContent: 'user-provided',
+      fatContent: formData.fatContent !== '' ? 'user-provided' : 'engine-estimated',
       pH: 'engine-estimated',
       respirationRate: formData.isFreshProduce ? 'engine-estimated' : null,
-      storageType: 'user-provided',
+      storageType: formData.storageType ? 'user-provided' : 'engine-estimated',
       temperatureC: 'user-provided',
       relativeHumidity: 'user-provided',
-      targetShelfLifeDays: 'user-provided',
-      transportCondition: 'user-provided',
-      costPriority: 'user-provided',
-      sustainabilityPreference: 'user-provided',
-      existingPackaging: 'user-provided',
-      packagingFormat: 'user-provided',
-      localMaterialPreference: 'user-provided'
+      targetShelfLifeDays: formData.targetShelfLifeDays ? 'user-provided' : 'engine-estimated',
+      transportCondition: formData.transportCondition ? 'user-provided' : 'engine-estimated',
+      costPriority: formData.costPriority || 'balanced',
+      sustainabilityPreference: formData.sustainabilityPreference || 'recyclable_mono',
+      existingPackaging: formData.existingPackaging || 'None / Not Specified',
+      packagingFormat: formData.packagingFormat || 'standup_pouch',
+      localMaterialPreference: formData.localMaterialPreference ?? true
     };
 
     setFoodProfile({
       ...formData,
+      productForm: resolvedProductForm,
+      storageType: resolvedStorageType,
+      transportCondition: resolvedTransport,
+      targetShelfLifeDays: resolvedShelfLife,
+      moistureContent: resolvedMoisture,
+      fatContent: resolvedFat,
       analysisId: newAnalysisId,
-      provenance
+      provenance,
+      isUserInitiated: true,
+      userEdited: true
     });
 
     setActiveView('review');
   };
 
+  // Helper active descriptors
+  const selectedProductFormObj = PRODUCT_FORMS.find(pf => pf.id === formData.productForm);
+  const selectedStorageTypeObj = STORAGE_TYPES.find(st => st.id === formData.storageType);
+  const selectedTransportObj = TRANSPORT_CONDITIONS.find(tc => tc.id === formData.transportCondition);
+  const selectedCostPriorityObj = COST_PRIORITIES.find(cp => cp.id === formData.costPriority);
+  const selectedSustainabilityObj = SUSTAINABILITY_PREFERENCES.find(sp => sp.id === formData.sustainabilityPreference);
+
   return (
-    <div style={{ maxWidth: '860px', margin: '0 auto', padding: '2rem 1.5rem' }}>
+    <div style={{ maxWidth: '860px', margin: '0 auto', padding: '1.75rem 1.5rem 3rem 1.5rem' }}>
       
-      {/* Step Header */}
-      <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
+      {/* Top Header */}
+      <div style={{ marginBottom: '1.75rem', textAlign: 'center' }}>
         <h1 style={{ fontSize: '2.2rem', color: '#064E3B', marginBottom: '0.4rem', fontWeight: 850, letterSpacing: '-0.025em' }}>
           Tell us what you're packaging
         </h1>
@@ -178,7 +238,7 @@ export default function ManualInputView() {
         </p>
 
         {/* Wizard Progress Indicator */}
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '2rem', marginTop: '1.75rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '2rem', marginTop: '1.5rem' }}>
           {[
             { step: 1, label: 'Product & Form' },
             { step: 2, label: 'Storage & Transit' },
@@ -198,8 +258,8 @@ export default function ManualInputView() {
                 justifyContent: 'center',
                 fontWeight: 750,
                 fontSize: '0.85rem',
-                background: currentStep === s.step ? '#064E3B' : currentStep > s.step ? '#10B981' : 'var(--bg-muted)',
-                color: currentStep >= s.step ? '#FFF' : 'var(--text-muted)',
+                background: currentStep === s.step ? '#064E3B' : currentStep > s.step ? '#10B981' : '#E2E8F0',
+                color: currentStep >= s.step ? '#FFF' : '#64748B',
                 boxShadow: currentStep === s.step ? '0 3px 10px rgba(6, 78, 59, 0.25)' : 'none'
               }}>
                 {currentStep > s.step ? '✓' : s.step}
@@ -216,10 +276,12 @@ export default function ManualInputView() {
         </div>
       </div>
 
-      {/* Form Wizard Card */}
-      <div className="card">
+      {/* Main Wizard Canvas (Clean, modern, non-box layout) */}
+      <div className="wizard-clean-canvas">
 
-        {/* STEP 1: Product & Form */}
+        {/* ========================================================================= */}
+        {/* STEP 1: Product & Form                                                    */}
+        {/* ========================================================================= */}
         {currentStep === 1 && (
           <div>
             {/* Quick commodity selector pills */}
@@ -232,9 +294,9 @@ export default function ManualInputView() {
                     type="button"
                     onClick={() => handleSelectPredefined(c.id)}
                     style={{
-                      background: formData.commodityId === c.id ? '#ECFDF5' : 'var(--bg-muted)',
-                      border: formData.commodityId === c.id ? '1.5px solid #059669' : '1px solid var(--border-medium)',
-                      color: formData.commodityId === c.id ? '#064E3B' : 'var(--text-secondary)',
+                      background: formData.commodityId === c.id ? '#ECFDF5' : '#F8FAFC',
+                      border: formData.commodityId === c.id ? '1.5px solid #059669' : '1px solid #E2E8F0',
+                      color: formData.commodityId === c.id ? '#064E3B' : '#475569',
                       padding: '0.45rem 0.85rem',
                       borderRadius: 'var(--radius-pill)',
                       fontSize: '0.84rem',
@@ -258,7 +320,7 @@ export default function ManualInputView() {
                 <label className="form-question-label" style={{ marginBottom: 0 }}>Food Commodity Name</label>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', color: '#047857', fontWeight: 600 }}>
                   <Sparkles size={13} color="#059669" />
-                  <span>Smart Auto-Fill: Type any fresh or processed food (e.g. rice, wheat, chicken, mango...)</span>
+                  <span>Smart Auto-Fill: Type any food (e.g. rice, wheat, chicken, mango...)</span>
                 </span>
               </div>
               <input
@@ -272,7 +334,7 @@ export default function ManualInputView() {
                 <div style={{
                   marginTop: '0.65rem',
                   padding: '0.65rem 0.95rem',
-                  borderRadius: 'var(--radius-md)',
+                  borderRadius: '10px',
                   background: 'linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%)',
                   border: '1px solid #A7F3D0',
                   color: '#065F46',
@@ -290,44 +352,42 @@ export default function ManualInputView() {
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.74rem', color: '#059669', marginTop: '0.2rem' }}>
                       <Zap size={12} color="#059669" />
-                      <span>Biochemical and storage parameters calibrated automatically below.</span>
+                      <span>Biochemical parameters calibrated automatically.</span>
                     </span>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Product Form Grid */}
+            {/* Physical Product Form - Sleek Segmented Ribbon (No box box) */}
             <div style={{ marginBottom: '1.75rem' }}>
               <label className="form-question-label">Physical Product Form</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="flow-segmented-ribbon">
                 {PRODUCT_FORMS.map(pf => {
                   const isSelected = formData.productForm === pf.id;
                   return (
-                    <div
+                    <button
                       key={pf.id}
+                      type="button"
+                      className={`flow-segmented-btn ${isSelected ? 'active' : ''}`}
                       onClick={() => handleFormChange('productForm', pf.id)}
-                      style={{
-                        padding: '0.85rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
-                        background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer',
-                        transition: 'var(--transition-smooth)'
-                      }}
                     >
-                      <div style={{ fontWeight: 750, fontSize: '0.9rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.25rem' }}>
-                        {pf.label}
-                      </div>
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{pf.desc}</p>
-                    </div>
+                      {isSelected && <span className="flow-active-indicator-dot" />}
+                      <span>{pf.label}</span>
+                    </button>
                   );
                 })}
               </div>
+              {selectedProductFormObj && (
+                <div className="flow-selection-summary">
+                  <Sparkles size={14} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span><strong>{selectedProductFormObj.label}:</strong> {selectedProductFormObj.desc}</span>
+                </div>
+              )}
             </div>
 
-            {/* Dynamic Product Properties */}
-            <div className="card-subtle" style={{ background: 'var(--bg-subtle)', marginBottom: '1.75rem' }}>
+            {/* Dynamic Product Properties (Clean inline layout) */}
+            <div style={{ marginBottom: '1.75rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem' }}>
                 <ShieldCheck size={18} color="#047857" />
                 <label className="form-question-label" style={{ marginBottom: 0, fontSize: '0.96rem' }}>
@@ -343,7 +403,8 @@ export default function ManualInputView() {
                     step="0.1"
                     className="input-field"
                     value={formData.moistureContent}
-                    onChange={(e) => handleFormChange('moistureContent', parseFloat(e.target.value) || 0)}
+                    placeholder="e.g. 14.0"
+                    onChange={(e) => handleFormChange('moistureContent', e.target.value === '' ? '' : parseFloat(e.target.value))}
                   />
                   <span className="input-helper">Fresh: 80-95%, Snacks: 2-5%</span>
                 </div>
@@ -355,7 +416,8 @@ export default function ManualInputView() {
                     step="0.1"
                     className="input-field"
                     value={formData.fatContent}
-                    onChange={(e) => handleFormChange('fatContent', parseFloat(e.target.value) || 0)}
+                    placeholder="e.g. 2.5"
+                    onChange={(e) => handleFormChange('fatContent', e.target.value === '' ? '' : parseFloat(e.target.value))}
                   />
                   <span className="input-helper">Nuts/Chips: 25-50%, Produce: &lt;1%</span>
                 </div>
@@ -377,9 +439,26 @@ export default function ManualInputView() {
               </div>
             </div>
 
-            {/* Next Button */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
-              <button className="btn-primary" onClick={() => setCurrentStep(2)}>
+            {/* Error notice if needed */}
+            {step1Error && (
+              <p style={{ color: '#DC2626', fontSize: '0.85rem', fontWeight: 600, margin: '0 0 0.75rem 0', textAlign: 'right' }}>
+                {step1Error}
+              </p>
+            )}
+
+            {/* Step 1 Navigation Buttons: WITH BACK BUTTON */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
+              <button 
+                type="button" 
+                className="btn-secondary" 
+                onClick={() => setActiveView('intelligence')}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.55rem 1rem' }}
+              >
+                <ArrowLeft size={16} />
+                <span>Back to Packaging Intelligence</span>
+              </button>
+              
+              <button type="button" className="btn-primary" onClick={handleNextToStep2} style={{ padding: '0.55rem 1.4rem' }}>
                 <span>Next: Storage & Transit</span>
                 <ArrowRight size={16} />
               </button>
@@ -387,41 +466,41 @@ export default function ManualInputView() {
           </div>
         )}
 
-        {/* STEP 2: Storage & Transit */}
+        {/* ========================================================================= */}
+        {/* STEP 2: Storage & Transit                                                 */}
+        {/* ========================================================================= */}
         {currentStep === 2 && (
           <div>
-            {/* Storage Type */}
+            {/* Storage Type - Sleek Segmented Ribbon (No box box) */}
             <div style={{ marginBottom: '1.75rem' }}>
               <label className="form-question-label">Storage Environment Type</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="flow-segmented-ribbon">
                 {STORAGE_TYPES.map(st => {
                   const isSelected = formData.storageType === st.id;
                   return (
-                    <div
+                    <button
                       key={st.id}
+                      type="button"
+                      className={`flow-segmented-btn ${isSelected ? 'active' : ''}`}
                       onClick={() => {
                         handleFormChange('storageType', st.id);
                         if (st.id === 'chilled') handleFormChange('temperatureC', 6);
                         if (st.id === 'ambient') handleFormChange('temperatureC', 25);
                         if (st.id === 'frozen') handleFormChange('temperatureC', -18);
                       }}
-                      style={{
-                        padding: '0.85rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
-                        background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer',
-                        transition: 'var(--transition-smooth)'
-                      }}
                     >
-                      <div style={{ fontWeight: 750, fontSize: '0.9rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
-                        {st.label}
-                      </div>
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0 }}>{st.desc}</p>
-                    </div>
+                      {isSelected && <span className="flow-active-indicator-dot" />}
+                      <span>{st.label}</span>
+                    </button>
                   );
                 })}
               </div>
+              {selectedStorageTypeObj && (
+                <div className="flow-selection-summary">
+                  <Sparkles size={14} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span><strong>{selectedStorageTypeObj.label}:</strong> {selectedStorageTypeObj.desc}</span>
+                </div>
+              )}
             </div>
 
             {/* Storage Temperature & RH Sliders */}
@@ -429,7 +508,7 @@ export default function ManualInputView() {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
                   <label className="form-question-label" style={{ marginBottom: 0 }}>Storage Temperature</label>
-                  <span style={{ fontWeight: 750, color: '#064E3B' }}>{formData.temperatureC}°C</span>
+                  <span style={{ fontWeight: 800, color: '#064E3B' }}>{formData.temperatureC}°C</span>
                 </div>
                 <input
                   type="range"
@@ -450,7 +529,7 @@ export default function ManualInputView() {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
                   <label className="form-question-label" style={{ marginBottom: 0 }}>Relative Humidity (RH)</label>
-                  <span style={{ fontWeight: 750, color: '#064E3B' }}>{formData.relativeHumidity}%</span>
+                  <span style={{ fontWeight: 800, color: '#064E3B' }}>{formData.relativeHumidity}%</span>
                 </div>
                 <input
                   type="range"
@@ -479,10 +558,11 @@ export default function ManualInputView() {
                   className="input-field"
                   style={{ width: '140px' }}
                   value={formData.targetShelfLifeDays}
-                  onChange={(e) => handleFormChange('targetShelfLifeDays', parseInt(e.target.value, 10) || 1)}
+                  placeholder="e.g. 90"
+                  onChange={(e) => handleFormChange('targetShelfLifeDays', e.target.value === '' ? '' : parseInt(e.target.value, 10))}
                 />
                 <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                  ≈ {(formData.targetShelfLifeDays / 30).toFixed(1)} months
+                  {formData.targetShelfLifeDays ? `≈ ${(formData.targetShelfLifeDays / 30).toFixed(1)} months` : '≈ — months'}
                 </span>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   {[14, 30, 90, 180, 365].map(d => (
@@ -494,9 +574,9 @@ export default function ManualInputView() {
                         padding: '0.3rem 0.65rem',
                         fontSize: '0.78rem',
                         borderRadius: 'var(--radius-pill)',
-                        border: '1px solid var(--border-medium)',
-                        background: formData.targetShelfLifeDays === d ? '#ECFDF5' : 'var(--bg-surface)',
-                        color: formData.targetShelfLifeDays === d ? '#064E3B' : 'var(--text-secondary)',
+                        border: '1px solid #CBD5E1',
+                        background: formData.targetShelfLifeDays === d ? '#ECFDF5' : '#FFFFFF',
+                        color: formData.targetShelfLifeDays === d ? '#064E3B' : '#475569',
                         cursor: 'pointer',
                         fontWeight: 650
                       }}
@@ -508,42 +588,40 @@ export default function ManualInputView() {
               </div>
             </div>
 
-            {/* Transportation Conditions */}
+            {/* Transportation Conditions - Sleek Segmented Ribbon (No box box) */}
             <div style={{ marginBottom: '1.75rem' }}>
               <label className="form-question-label">Transportation & Supply Chain Stress</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="flow-segmented-ribbon">
                 {TRANSPORT_CONDITIONS.map(tc => {
                   const isSelected = formData.transportCondition === tc.id;
                   return (
-                    <div
+                    <button
                       key={tc.id}
+                      type="button"
+                      className={`flow-segmented-btn ${isSelected ? 'active' : ''}`}
                       onClick={() => handleFormChange('transportCondition', tc.id)}
-                      style={{
-                        padding: '0.85rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
-                        background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer',
-                        transition: 'var(--transition-smooth)'
-                      }}
                     >
-                      <div style={{ fontWeight: 750, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
-                        {tc.label}
-                      </div>
-                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>{tc.desc}</p>
-                    </div>
+                      {isSelected && <span className="flow-active-indicator-dot" />}
+                      <span>{tc.label}</span>
+                    </button>
                   );
                 })}
               </div>
+              {selectedTransportObj && (
+                <div className="flow-selection-summary">
+                  <Sparkles size={14} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span><strong>{selectedTransportObj.label}:</strong> {selectedTransportObj.desc}</span>
+                </div>
+              )}
             </div>
 
-            {/* Wizard Navigation */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem' }}>
-              <button className="btn-secondary" onClick={() => setCurrentStep(1)}>
+            {/* Step 2 Navigation Buttons */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
+              <button type="button" className="btn-secondary" onClick={() => setCurrentStep(1)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.55rem 1rem' }}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
-              <button className="btn-primary" onClick={() => setCurrentStep(3)}>
+              <button type="button" className="btn-primary" onClick={() => setCurrentStep(3)} style={{ padding: '0.55rem 1.4rem' }}>
                 <span>Next: Priorities & Format</span>
                 <ArrowRight size={16} />
               </button>
@@ -551,68 +629,66 @@ export default function ManualInputView() {
           </div>
         )}
 
-        {/* STEP 3: Priorities & Preferences */}
+        {/* ========================================================================= */}
+        {/* STEP 3: Priorities & Preferences                                          */}
+        {/* ========================================================================= */}
         {currentStep === 3 && (
           <div>
-            {/* Cost Priority */}
+            {/* Cost Priority - Sleek Segmented Ribbon (No box box) */}
             <div style={{ marginBottom: '1.75rem' }}>
               <label className="form-question-label">Cost Optimization Priority</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="flow-segmented-ribbon">
                 {COST_PRIORITIES.map(cp => {
                   const isSelected = formData.costPriority === cp.id;
                   return (
-                    <div
+                    <button
                       key={cp.id}
+                      type="button"
+                      className={`flow-segmented-btn ${isSelected ? 'active' : ''}`}
                       onClick={() => handleFormChange('costPriority', cp.id)}
-                      style={{
-                        padding: '0.85rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
-                        background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer',
-                        transition: 'var(--transition-smooth)'
-                      }}
                     >
-                      <div style={{ fontWeight: 750, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
-                        {cp.label}
-                      </div>
-                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>{cp.desc}</p>
-                    </div>
+                      {isSelected && <span className="flow-active-indicator-dot" />}
+                      <span>{cp.label}</span>
+                    </button>
                   );
                 })}
               </div>
+              {selectedCostPriorityObj && (
+                <div className="flow-selection-summary">
+                  <Sparkles size={14} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span><strong>{selectedCostPriorityObj.label}:</strong> {selectedCostPriorityObj.desc}</span>
+                </div>
+              )}
             </div>
 
-            {/* Sustainability Preference */}
+            {/* Sustainability Preference - Modern Flowing Chips (No box box) */}
             <div style={{ marginBottom: '1.75rem' }}>
               <label className="form-question-label">Circularity & Sustainability Preference</label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="flow-chips-wrap">
                 {SUSTAINABILITY_PREFERENCES.map(sp => {
                   const isSelected = formData.sustainabilityPreference === sp.id;
                   return (
-                    <div
+                    <button
                       key={sp.id}
+                      type="button"
+                      className={`flow-chip-btn ${isSelected ? 'active' : ''}`}
                       onClick={() => handleFormChange('sustainabilityPreference', sp.id)}
-                      style={{
-                        padding: '0.85rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: isSelected ? '2px solid #047857' : '1px solid var(--border-subtle)',
-                        background: isSelected ? 'var(--bg-accent-soft)' : 'var(--bg-surface)',
-                        cursor: 'pointer',
-                        transition: 'var(--transition-smooth)'
-                      }}
                     >
-                      <div style={{ fontWeight: 750, fontSize: '0.88rem', color: isSelected ? '#047857' : 'var(--text-main)', marginBottom: '0.2rem' }}>
-                        {sp.label}
-                      </div>
-                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: 0 }}>{sp.desc}</p>
-                    </div>
+                      {isSelected && <span className="flow-active-indicator-dot" />}
+                      <span>{sp.label}</span>
+                    </button>
                   );
                 })}
               </div>
+              {selectedSustainabilityObj && (
+                <div className="flow-selection-summary">
+                  <Sparkles size={14} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span><strong>{selectedSustainabilityObj.label}:</strong> {selectedSustainabilityObj.desc}</span>
+                </div>
+              )}
             </div>
 
-            {/* Packaging Format & Local Material Toggle */}
+            {/* Packaging Format & Existing Packaging */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginBottom: '1.75rem' }}>
               <div>
                 <label className="form-question-label">Preferred Packaging Format</label>
@@ -642,7 +718,7 @@ export default function ManualInputView() {
             </div>
 
             {/* Regional / Local Material Preference Checkbox */}
-            <div className="card-subtle" style={{ background: 'var(--bg-subtle)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+            <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '1rem 1.15rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
               <input
                 type="checkbox"
                 id="localMatPref"
@@ -658,13 +734,13 @@ export default function ManualInputView() {
               </label>
             </div>
 
-            {/* Wizard Navigation */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem' }}>
-              <button className="btn-secondary" onClick={() => setCurrentStep(2)}>
+            {/* Step 3 Navigation Buttons */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
+              <button type="button" className="btn-secondary" onClick={() => setCurrentStep(2)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.55rem 1rem' }}>
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
-              <button className="btn-primary" onClick={handleSubmitToReview}>
+              <button type="button" className="btn-primary" onClick={handleSubmitToReview} style={{ padding: '0.55rem 1.4rem' }}>
                 <span>Review & Verify Profile</span>
                 <ArrowRight size={16} />
               </button>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import HomeView from './components/HomeView';
@@ -17,6 +17,11 @@ import { Leaf, ShieldCheck, ExternalLink } from 'lucide-react';
 
 export default function App() {
   const { activeView, setActiveView } = useApp();
+
+  // Always scroll to top when navigating to another view
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [activeView]);
 
   // Dedicated Full-Screen Auth View (no navbar, no footer, non-scrollable)
   if (activeView === 'auth') {

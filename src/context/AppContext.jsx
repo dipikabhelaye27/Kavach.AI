@@ -17,51 +17,34 @@ const AppContext = createContext();
 import { ROLES, ROLE_COLORS, DEMO_USERS } from '../data/rolesDb.js';
 export { ROLES, ROLE_COLORS, DEMO_USERS };
 
-// Seed default analysis with Cherry Tomatoes
-const DEFAULT_COMMODITY = FOOD_COMMODITIES[0];
-
-const INITIAL_PROFILE = {
-  analysisId: 'FP-2026-TOM-0842',
-  commodityId: DEFAULT_COMMODITY.id,
-  commodityName: DEFAULT_COMMODITY.name,
-  category: DEFAULT_COMMODITY.category,
-  productForm: DEFAULT_COMMODITY.defaultForm,
-  isFreshProduce: DEFAULT_COMMODITY.isFreshProduce,
-  moistureContent: DEFAULT_COMMODITY.typicalMoisture,
-  waterActivity: DEFAULT_COMMODITY.waterActivity,
-  fatContent: DEFAULT_COMMODITY.fatContent,
-  pH: DEFAULT_COMMODITY.pH,
-  respirationRate: DEFAULT_COMMODITY.respirationData?.respirationRate_4C,
-  storageType: DEFAULT_COMMODITY.defaultStorage.type,
-  temperatureC: DEFAULT_COMMODITY.defaultStorage.temperatureC,
-  relativeHumidity: DEFAULT_COMMODITY.defaultStorage.relativeHumidity,
-  targetShelfLifeDays: DEFAULT_COMMODITY.defaultStorage.targetShelfLifeDays,
-  transportCondition: DEFAULT_COMMODITY.defaultStorage.transportCondition,
+// Default clean blank profile for new analyses
+const BLANK_PROFILE = {
+  analysisId: null,
+  commodityId: null,
+  commodityName: '',
+  category: '',
+  productForm: '',
+  isFreshProduce: false,
+  moistureContent: '',
+  waterActivity: '',
+  fatContent: '',
+  pH: '',
+  respirationRate: null,
+  storageType: '',
+  temperatureC: 25,
+  relativeHumidity: 65,
+  targetShelfLifeDays: '',
+  transportCondition: '',
   costPriority: 'balanced',
   sustainabilityPreference: 'recyclable_mono',
-  existingPackaging: DEFAULT_COMMODITY.baselinePackaging,
-  packagingFormat: 'thermoformed_tray',
+  existingPackaging: '',
+  packagingFormat: 'standup_pouch',
   localMaterialPreference: true,
-  provenance: {
-    commodityName: 'user-provided',
-    productForm: 'user-provided',
-    moistureContent: 'engine-estimated',
-    waterActivity: 'engine-estimated',
-    fatContent: 'engine-estimated',
-    pH: 'engine-estimated',
-    respirationRate: 'engine-estimated',
-    storageType: 'user-provided',
-    temperatureC: 'user-provided',
-    relativeHumidity: 'user-provided',
-    targetShelfLifeDays: 'user-provided',
-    transportCondition: 'user-provided',
-    costPriority: 'user-provided',
-    sustainabilityPreference: 'user-provided',
-    existingPackaging: 'user-provided',
-    packagingFormat: 'user-provided',
-    localMaterialPreference: 'user-provided'
-  }
+  provenance: null,
+  isUserInitiated: false
 };
+
+const INITIAL_PROFILE = BLANK_PROFILE;
 
 export function AppProvider({ children }) {
   // Navigation & Persona State
@@ -540,6 +523,14 @@ export function AppProvider({ children }) {
         registeredUsers,
         logoutUser,
         openAuth,
+        resetFoodProfile: () => {
+          setFoodProfile(BLANK_PROFILE);
+          setPackagingResult(null);
+          setWhatIfParams(null);
+          setWhatIfResult(null);
+          setShelfLifeResult(null);
+        },
+        BLANK_PROFILE,
         DEMO_USERS
       }}
     >

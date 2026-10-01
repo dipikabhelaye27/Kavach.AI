@@ -13,13 +13,8 @@ import {
   User,
   Mail,
   Lock,
-  Sprout,
-  GraduationCap,
-  Factory,
-  PackageCheck,
   ShieldAlert,
-  Check,
-  Shield
+  Check
 } from 'lucide-react';
 
 const GoogleIcon = () => (
@@ -30,13 +25,6 @@ const GoogleIcon = () => (
     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
   </svg>
 );
-
-const ROLE_ICONS = {
-  farmer_smallbiz: Sprout,
-  researcher: GraduationCap,
-  food_manufacturer: Factory,
-  packaging_pro: PackageCheck,
-};
 
 export default function AuthView() {
   const { 
@@ -66,6 +54,7 @@ export default function AuthView() {
   const [password, setPassword] = useState('');
 
   const currentRoleInfo = ROLES[selectedRole] || ROLES.farmer_smallbiz;
+  const roleDisplayTitle = currentRoleInfo.title.split('/')[0].trim();
 
   // Reset errors and success state when toggling auth mode
   React.useEffect(() => {
@@ -107,11 +96,10 @@ export default function AuthView() {
     setAuthSuccess(true);
     setTimeout(() => {
       setActiveView('home');
-    }, 600);
+    }, 900);
   };
 
   const handleGoogleAccountSelect = (googleUser) => {
-    setErrorMessage('');
     const res = loginWithGoogle(googleUser, selectedRole);
     if (!res.success) {
       setErrorMessage(res.error);
@@ -123,7 +111,7 @@ export default function AuthView() {
     setAuthSuccess(true);
     setTimeout(() => {
       setActiveView('home');
-    }, 600);
+    }, 900);
   };
 
   const handleCustomGoogleSubmit = (e) => {
@@ -141,7 +129,7 @@ export default function AuthView() {
   return (
     <div className="auth-page-container">
       
-      {/* Top Header with Return Navigation */}
+      {/* Top Header with Return Navigation (Clean, no SIH or Core badge) */}
       <div className="auth-top-bar">
         <button 
           type="button" 
@@ -151,68 +139,50 @@ export default function AuthView() {
           <ArrowLeft size={15} />
           <span>Return to Homepage</span>
         </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <span style={{ fontSize: '0.78rem', color: '#94A3B8', fontWeight: 500 }}>
-            Smart India Hackathon • PS 326
-          </span>
-          <span className="auth-system-status-pill">
-            <span className="auth-system-dot" />
-            KAVACH AI Core
-          </span>
-        </div>
       </div>
 
-      {/* Main Split Card: Grand, Polished White Rectangle */}
+      {/* Main Split Card: Emerald & Crisp White Split */}
       <div className="auth-card-wrapper">
         
         {/* LEFT COLUMN: HERO PANEL WITH 4 INTERACTIVE SECTOR ROLES */}
         <div className="auth-hero-column">
           
-          {/* Top Brand Emblem */}
+          {/* Single Logo on the Screen: Top-Left Emblem (No square box, completely visible) */}
           <div className="auth-hero-brand">
-            <div className="auth-hero-logo">
-              <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
-            </div>
+            <img 
+              src="/assets/kavach-emblem.png" 
+              alt="KAVACH" 
+              className="auth-hero-logo-img" 
+            />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#FFFFFF', lineHeight: 1.1 }}>
-                kavach <span style={{ color: '#93C5FD', fontSize: '0.85em' }}>AI</span>
+              <span className="auth-hero-brand-name">
+                kavach <span className="auth-hero-brand-badge">AI</span>
               </span>
-              <span style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.7)', letterSpacing: '0.04em', textTransform: 'uppercase', fontWeight: 600 }}>
+              <span className="auth-hero-brand-sub">
                 Packaging Intelligence Platform
               </span>
             </div>
           </div>
 
-          {/* Center Content Section */}
+          {/* Center Content Section (Clean title with breathing room, subtitle removed) */}
           <div className="auth-hero-text-block">
-            <div className="auth-hero-pill">
-              <Sparkles size={13} />
-              <span>Role-Tailored Architecture</span>
-            </div>
-
             <h1 className="auth-hero-title">
               {authMode === 'login' ? 'Welcome Back' : 'Empower Your Food Journey'}
             </h1>
-
-            <p className="auth-hero-subtitle">
-              Every food needs a Kavach suited to its properties and journey. Select your industry sector below to calibrate barrier algorithms, shelf-life models, and statutory compliance.
-            </p>
           </div>
 
-          {/* 4 Sector Role Cards in Strict Order (1. Farmer/SME, 2. Researcher, 3. Manufacturer, 4. Packaging Tech) */}
+          {/* 4 Sector Role Cards: Prominent section title, no bottom capability box */}
           <div className="auth-hero-roles-section">
             <div className="auth-role-cards-header">
-              <span>SELECT INDUSTRY ROLE:</span>
-              <span style={{ color: '#93C5FD', fontWeight: 700 }}>
-                ACTIVE: {currentRoleInfo.title.split('/')[0]}
+              <span className="auth-role-section-title">Select Industry Role</span>
+              <span className="auth-role-active-tag">
+                Active: {roleDisplayTitle}
               </span>
             </div>
 
             <div className="auth-role-cards-grid">
               {Object.values(ROLES).map((role, idx) => {
                 const isSelected = selectedRole === role.id;
-                const RoleIcon = ROLE_ICONS[role.id] || Sprout;
                 return (
                   <div
                     key={role.id}
@@ -221,9 +191,9 @@ export default function AuthView() {
                     title={`Switch to ${role.title}`}
                   >
                     <div className="auth-role-card-top">
-                      <div className="auth-role-card-icon-wrap">
-                        <RoleIcon size={16} strokeWidth={2.2} />
-                      </div>
+                      <span style={{ fontSize: '0.74rem', fontWeight: 850, color: isSelected ? '#059669' : '#64748B' }}>
+                        0{idx + 1}
+                      </span>
                       <span className="auth-role-card-badge">
                         {role.badge}
                       </span>
@@ -231,7 +201,6 @@ export default function AuthView() {
 
                     <div>
                       <div className="auth-role-card-title">
-                        <span style={{ opacity: 0.65, marginRight: '4px', fontSize: '0.72rem' }}>{idx + 1}.</span>
                         {role.title.split('/')[0]}
                       </div>
                       <div className="auth-role-card-desc">
@@ -249,32 +218,17 @@ export default function AuthView() {
 
         </div>
 
-        {/* RIGHT COLUMN: ADAPTIVE FORM BASED ON SELECTED ROLE */}
+        {/* RIGHT COLUMN: ADAPTIVE FORM (Clean, no second logo, no Portal badge, no duplicate role pills) */}
         <div className="auth-form-column">
           
-          {/* Form Header */}
+          {/* Form Header (Right-side back/close button removed) */}
           <div className="auth-form-header">
-            <button 
-              type="button"
-              onClick={() => setActiveView('home')}
-              title="Close and return home"
-              className="auth-close-btn"
-            >
-              <X size={18} />
-            </button>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.35rem' }}>
-              <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '26px', height: '26px', objectFit: 'contain' }} />
-              <h2 className="auth-form-title" style={{ margin: 0 }}>
-                {authMode === 'login' ? 'Sign In to KAVACH' : 'Create Account'}
-              </h2>
-            </div>
-            
-            <div className="auth-role-portal-badge">
-              <Shield size={13} />
-              <span>Portal:</span>
-              <strong>{currentRoleInfo.title}</strong>
-            </div>
+            <h2 className="auth-form-title">
+              {authMode === 'login' ? 'Sign In to KAVACH' : 'Create Account'}
+            </h2>
+            <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.82rem', color: '#64748B' }}>
+              Selected Sector: <strong style={{ color: '#064E3B' }}>{roleDisplayTitle}</strong>
+            </p>
           </div>
 
           {/* Privacy & Security Error Alert */}
@@ -300,14 +254,14 @@ export default function AuthView() {
                 Authentication Confirmed!
               </h3>
               <p style={{ fontSize: '0.85rem', color: '#047857', margin: 0 }}>
-                Loading personalized <strong>{currentRoleInfo.title}</strong> dashboard and barrier engines...
+                Loading personalized <strong>{roleDisplayTitle}</strong> dashboard and barrier engines...
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="auth-form-body">
 
               {/* ============================================================== */}
-              {/* LOGIN MODE: CLEAN ESSENTIAL FIELDS                            */}
+              {/* LOGIN MODE                                                     */}
               {/* ============================================================== */}
               {authMode === 'login' ? (
                 <>
@@ -342,7 +296,7 @@ export default function AuthView() {
                             setPassword('kavach2026');
                           }
                         }}
-                        style={{ background: 'none', border: 'none', fontSize: '0.74rem', color: '#2563EB', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                        style={{ background: 'none', border: 'none', fontSize: '0.74rem', color: '#059669', fontWeight: 700, cursor: 'pointer', padding: 0 }}
                       >
                         Fill Demo Persona
                       </button>
@@ -370,50 +324,15 @@ export default function AuthView() {
                     type="submit" 
                     className="auth-continue-btn"
                   >
-                    <span>Sign In to KAVACH</span>
+                    <span>Sign In as {roleDisplayTitle}</span>
                     <ArrowRight size={16} />
                   </button>
                 </>
               ) : (
                 /* ============================================================== */
-                /* SIGN UP MODE: 2-COLUMN STRUCTURE FOR POLISHED SAAS FORM        */
+                /* SIGN UP MODE (No duplicate role buttons)                       */
                 /* ============================================================== */
                 <>
-                  {/* Role Selector in Signup Form */}
-                  <div className="auth-field-group">
-                    <label className="auth-field-label">Select Your Role Profile</label>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.45rem', marginBottom: '0.35rem' }}>
-                      {Object.values(ROLES).map(r => {
-                        const isR = selectedRole === r.id;
-                        return (
-                          <button
-                            key={r.id}
-                            type="button"
-                            onClick={() => handleSelectRole(r.id)}
-                            style={{
-                              padding: '0.45rem 0.65rem',
-                              borderRadius: '8px',
-                              border: isR ? '1.5px solid #2563EB' : '1px solid #E2E8F0',
-                              background: isR ? '#EFF6FF' : '#F8FAFC',
-                              color: isR ? '#1D4ED8' : '#334155',
-                              fontWeight: isR ? 700 : 500,
-                              fontSize: '0.78rem',
-                              textAlign: 'left',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              transition: 'all 0.18s ease'
-                            }}
-                          >
-                            <span>{r.title.split('/')[0]}</span>
-                            {isR && <Check size={13} color="#2563EB" strokeWidth={2.5} />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
                   {/* Row 1: Full Name & Official Work Email */}
                   <div className="auth-grid-2col">
                     <div className="auth-field-group">
@@ -445,11 +364,11 @@ export default function AuthView() {
                     </div>
                   </div>
 
-                  {/* Row 2: Organization (Optional) & License ID (Optional) */}
+                  {/* Row 2: Organization (Role Adaptive) & License ID (Optional) */}
                   <div className="auth-grid-2col">
                     <div className="auth-field-group">
                       <label className="auth-field-label">
-                        {selectedRole === 'farmer_smallbiz' && 'Farm / FPO / Enterprise (Optional)'}
+                        {selectedRole === 'farmer_smallbiz' && 'Farm / FPO / Cooperative (Optional)'}
                         {selectedRole === 'researcher' && 'University / Institute (Optional)'}
                         {selectedRole === 'food_manufacturer' && 'Processing Company (Optional)'}
                         {selectedRole === 'packaging_pro' && 'Facility / Lab (Optional)'}
@@ -515,7 +434,7 @@ export default function AuthView() {
                     type="submit" 
                     className="auth-continue-btn"
                   >
-                    <span>Create Account & Continue</span>
+                    <span>Create Account as {roleDisplayTitle}</span>
                     <ArrowRight size={16} />
                   </button>
                 </>
@@ -553,7 +472,7 @@ export default function AuthView() {
                 <div className="auth-divider-line" />
               </div>
 
-              {/* Google Social Sign-In */}
+              {/* Google Button */}
               <button 
                 type="button" 
                 className="auth-google-btn"
@@ -561,13 +480,10 @@ export default function AuthView() {
               >
                 <GoogleIcon />
                 <span>
-                  {authMode === 'login' 
-                    ? `Sign in with Google (${currentRoleInfo.title.split('/')[0]})` 
-                    : `Sign up with Google as ${currentRoleInfo.title.split('/')[0]}`}
+                  {authMode === 'login' ? 'Sign in with Google' : 'Sign up with Google'} as {roleDisplayTitle}
                 </span>
               </button>
 
-              {/* Legal Disclaimer */}
               <p className="auth-disclaimer">
                 By continuing, you agree to KAVACH's Data Governance & Role Isolation Policy.
               </p>
@@ -601,7 +517,7 @@ export default function AuthView() {
 
             <div className="google-auth-body">
               <p style={{ fontSize: '0.82rem', color: '#4B5563', margin: '0 0 1rem 0' }}>
-                Choose an account to continue to <strong>kavach.gov.in</strong> under the <strong>{currentRoleInfo.title}</strong> portal:
+                Choose an account to continue to <strong>kavach.gov.in</strong> under the <strong>{roleDisplayTitle}</strong> portal:
               </p>
 
               {/* Pre-seeded Google accounts corresponding to demo personas */}

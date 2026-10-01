@@ -40,7 +40,8 @@ export default function HomeView() {
     savedAnalyses, 
     loadSavedAnalysis, 
     currentUser, 
-    openAuth 
+    openAuth,
+    resetFoodProfile
   } = useApp();
 
   return (
@@ -71,7 +72,10 @@ export default function HomeView() {
               <button 
                 type="button"
                 className="home-btn-start-manually" 
-                onClick={() => setActiveView('manual_input')}
+                onClick={() => {
+                  resetFoodProfile?.();
+                  setActiveView('manual_input');
+                }}
               >
                 <Sparkles size={18} />
                 <span>Start Manually</span>
@@ -88,19 +92,22 @@ export default function HomeView() {
               </button>
             </div>
 
-            {/* Value Highlights Chips */}
+            {/* Value Highlights Chips: Text-only Short Form */}
             <div className="home-hero-trust-bar">
-              <div className="home-trust-item">
-                <CheckCircle2 size={15} color="#145938" />
-                <span>320+ Tested Barrier Materials</span>
+              <div className="home-trust-item" title="Comprehensive life-cycle eco-impact and recyclability ranking">
+                <span>Eco-Impact Ranking</span>
               </div>
-              <div className="home-trust-item">
-                <CheckCircle2 size={15} color="#145938" />
-                <span>ASTM & FSSAI Compliant</span>
+              <span className="home-trust-separator">•</span>
+              <div className="home-trust-item" title="Bridges the sourcing gap by identifying locally available materials, their specifications, and potential">
+                <span>Local Material Intelligence</span>
               </div>
-              <div className="home-trust-item">
-                <CheckCircle2 size={15} color="#145938" />
-                <span>Zero Food Waste Focus</span>
+              <span className="home-trust-separator">•</span>
+              <div className="home-trust-item" title="Interactive What-If barrier, shelf-life, cost, and temperature simulation">
+                <span>What-If Simulator</span>
+              </div>
+              <span className="home-trust-separator">•</span>
+              <div className="home-trust-item" title="AI Packaging Copilot for technical queries and standards guidance">
+                <span>Packaging Copilot</span>
               </div>
             </div>
 
