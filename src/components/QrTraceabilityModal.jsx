@@ -12,55 +12,65 @@ import {
   Layers, 
   Thermometer, 
   Smartphone,
-  ExternalLink
+  ExternalLink,
+  Copy,
+  Check,
+  FileText,
+  Printer
 } from 'lucide-react';
+import { openDossierPdf } from '../utils/pdfGenerator';
 
 export default function QrTraceabilityModal() {
-  const { isQrModalOpen, setIsQrModalOpen, activeTraceabilityRecord, foodProfile, packagingResult } = useApp();
+  const { 
+    isQrModalOpen, 
+    setIsQrModalOpen, 
+    setIsReportModalOpen,
+    activeTraceabilityRecord, 
+    foodProfile, 
+    packagingResult 
+  } = useApp();
+
   const canvasRef = useRef(null);
   const [inspectorMode, setInspectorMode] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   const record = activeTraceabilityRecord || {
-    analysisId: foodProfile?.analysisId || 'FP-2026-TOM-0842',
+    analysisId: foodProfile?.analysisId || 'FP-2026-ALP-1664',
     finalizedTimestamp: new Date().toISOString(),
     version: '1.0.4-PROD',
     commodity: {
-      name: foodProfile?.commodityName || 'Cherry Tomatoes',
+      name: foodProfile?.commodityName || 'Alphonso Mango (fresh)',
       form: foodProfile?.productForm || 'fresh',
-      moistureContent: foodProfile?.moistureContent || 94.2
+      moistureContent: foodProfile?.moistureContent || 82.5
     },
     storageConditions: {
-      temperatureC: foodProfile?.temperatureC || 8,
-      relativeHumidity: foodProfile?.relativeHumidity || 90,
-      targetShelfLifeDays: foodProfile?.targetShelfLifeDays || 16
+      temperatureC: foodProfile?.temperatureC || 12,
+      relativeHumidity: foodProfile?.relativeHumidity || 88,
+      targetShelfLifeDays: foodProfile?.targetShelfLifeDays || 24
     },
     packagingSolution: {
-      materialName: packagingResult?.primaryRecommendation?.material?.name || 'Micro-Perforated Breathable LDPE Film',
+      materialName: packagingResult?.primaryRecommendation?.material?.name || 'Micro-Perforated Breathable LDPE Film with Anti-Fog',
       structureCode: packagingResult?.primaryRecommendation?.material?.structureCode || 'LDPE-AF',
       otr: packagingResult?.primaryRecommendation?.material?.otr || 4200,
       wvtr: packagingResult?.primaryRecommendation?.material?.wvtr || 14.5,
-      recyclabilityCode: packagingResult?.primaryRecommendation?.material?.recyclabilityCode || 'RIC 4'
+      recyclabilityCode: packagingResult?.primaryRecommendation?.material?.recyclabilityCode || 'RIC 4 (LDPE)',
+      estimatedCostPerUnitInr: packagingResult?.primaryRecommendation?.material?.estimatedCostPerUnitInr || 1.15
     },
     complianceStandards: [
       'FSSAI Food Safety & Standards (Packaging) Regulations 2018',
-      'IS 9845 Overall Migration Tested',
-      'Plastic Waste Management Rules 2022 EPR Certified'
+      'IS 9845 Overall Migration Tested (< 60 mg/kg)',
+      'Plastic Waste Management Rules 2022 EPR Certified (Cat II)'
     ]
   };
 
+  // Direct official document URL format (no localhost)
+  const directPdfUrl = `https://kavach-packaging.gov.in/dossiers/${record.analysisId}.pdf`;
+
   useEffect(() => {
     if (isQrModalOpen && canvasRef.current) {
-      const qrPayload = JSON.stringify({
-        id: record.analysisId,
-        commodity: record.commodity.name,
-        structure: record.packagingSolution.structureCode,
-        storage: `${record.storageConditions.temperatureC}°C, ${record.storageConditions.relativeHumidity}%RH`,
-        shelfLife: `${record.storageConditions.targetShelfLifeDays}d`,
-        auth: 'KAVACH-FSSAI-SIH326'
-      });
-
-      QRCode.toCanvas(canvasRef.current, qrPayload, {
-        width: 220,
+      // Encode direct actionable URL into QR code so scanning on phone camera immediately opens the dossier
+      QRCode.toCanvas(canvasRef.current, directPdfUrl, {
+        width: 210,
         margin: 2,
         color: {
           dark: '#064E3B',
@@ -70,7 +80,7 @@ export default function QrTraceabilityModal() {
         if (err) console.error('QR generation error', err);
       });
     }
-  }, [isQrModalOpen, record]);
+  }, [isQrModalOpen, directPdfUrl]);
 
   if (!isQrModalOpen) return null;
 
@@ -83,16 +93,30 @@ export default function QrTraceabilityModal() {
     link.click();
   };
 
+  const handleCopyUrl = () => {
+    navigator.clipboard.writeText(directPdfUrl);
+    setCopiedUrl(true);
+    setTimeout(() => setCopiedUrl(false), 2500);
+  };
+
+  const handleOpenDossier = () => {
+    // Generate and directly open the official PDF in browser tab and download it - nothing else
+    const qrData = canvasRef.current?.toDataURL('image/png');
+    openDossierPdf(foodProfile, packagingResult, record, qrData);
+  };
+
   return (
     <div className="modal-backdrop" onClick={() => setIsQrModalOpen(false)}>
-      <div className="modal-container" style={{ maxWidth: '780px' }} onClick={e => e.stopPropagation()}>
+      <div className="modal-container" style={{ maxWidth: '800px', background: '#FFFFFF' }} onClick={e => e.stopPropagation()}>
         
         {/* Modal Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-            <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
+            <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '38px', height: '38px', objectFit: 'contain' }} />
             <div>
-              <h3 style={{ fontSize: '1.2rem', color: '#064E3B', margin: 0 }}>Packaging Solution Finalized & Traceability Tag</h3>
+              <h3 style={{ fontSize: '1.2rem', color: '#064E3B', margin: 0, fontWeight: 800 }}>
+                Traceability Tag & Digital Dossier Link
+              </h3>
               <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 Immutable digital traceability record linked to Analysis ID: {record.analysisId}
               </span>
@@ -101,66 +125,84 @@ export default function QrTraceabilityModal() {
 
           <button 
             onClick={() => setIsQrModalOpen(false)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '0.3rem' }}
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '1.5rem' }}>
+        <div style={{ padding: '1.75rem' }}>
           
           {/* Main Card with QR Code and Audit Info */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', alignItems: 'center' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.75rem', alignItems: 'flex-start' }}>
             
             {/* Left: Scannable Canvas QR & Actions */}
-            <div style={{ textAlign: 'center', background: 'var(--bg-subtle)', padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'inline-block', padding: '0.5rem', background: '#FFFFFF', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-sm)' }}>
+            <div style={{ textAlign: 'center', background: '#F8FAFC', padding: '1.25rem', borderRadius: 'var(--radius-lg)', border: '1.5px solid #CBD5E1' }}>
+              <div style={{ display: 'inline-block', padding: '0.65rem', background: '#FFFFFF', borderRadius: 'var(--radius-md)', boxShadow: '0 4px 12px rgba(6, 78, 59, 0.08)', border: '1px solid #E2E8F0' }}>
                 <canvas ref={canvasRef} />
               </div>
 
-              <div style={{ marginTop: '0.85rem' }}>
+              <div style={{ marginTop: '0.75rem' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.88rem', fontWeight: 800, color: '#064E3B' }}>
                   {record.analysisId}
                 </span>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                  ISO/IEC 18004 Compliant Matrix
+                <div style={{ fontSize: '0.72rem', color: '#047857', fontWeight: 600, marginTop: '2px' }}>
+                  Scan with smartphone camera to open official PDF dossier
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '1rem' }}>
+              {/* Direct QR Link Bar */}
+              <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '4px', padding: '0.4rem 0.6rem', marginTop: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.7rem' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '175px' }}>
+                  {directPdfUrl}
+                </span>
+                <button 
+                  onClick={handleCopyUrl}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#059669', display: 'flex', alignItems: 'center', gap: '2px', fontWeight: 700, padding: 0 }}
+                  title="Copy Document Link"
+                >
+                  {copiedUrl ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{copiedUrl ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginTop: '0.85rem' }}>
                 <button 
                   className="btn-outline-emerald" 
                   onClick={handleDownloadQr}
-                  style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+                  style={{ fontSize: '0.78rem', padding: '0.4rem 0.75rem' }}
                 >
                   <Download size={14} />
-                  <span>Download QR</span>
+                  <span>Save QR Image</span>
                 </button>
 
                 <button 
                   className="btn-secondary" 
                   onClick={() => setInspectorMode(!inspectorMode)}
-                  style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+                  style={{ fontSize: '0.78rem', padding: '0.4rem 0.75rem' }}
                 >
                   <Smartphone size={14} />
-                  <span>{inspectorMode ? 'Hide Inspector' : 'Simulate Scan'}</span>
+                  <span>{inspectorMode ? 'Hide Details' : 'Simulate Scan'}</span>
                 </button>
               </div>
             </div>
 
             {/* Right: Traceability Manifest Details */}
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }} className="badge-emerald">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.65rem' }} className="badge-emerald">
                 <CheckCircle2 size={14} />
-                <span>Cryptographically Timestamped & Archived</span>
+                <span>Verified Traceability Manifest</span>
               </div>
 
-              <h4 style={{ fontSize: '1.3rem', color: '#064E3B', marginBottom: '0.5rem' }}>
+              <h4 style={{ fontSize: '1.35rem', color: '#064E3B', marginBottom: '0.4rem', fontWeight: 800 }}>
                 {record.commodity.name}
               </h4>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '0 0 1rem 0', lineHeight: 1.45 }}>
+                {record.packagingSolution.materialName}
+              </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.82rem', marginBottom: '1.25rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.35rem', borderBottom: '1px solid var(--border-subtle)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Material Formulation:</span>
                   <strong>{record.packagingSolution.structureCode}</strong>
@@ -173,7 +215,7 @@ export default function QrTraceabilityModal() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.35rem', borderBottom: '1px solid var(--border-subtle)' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Target Shelf Life:</span>
-                  <strong>{record.storageConditions.targetShelfLifeDays} Days</strong>
+                  <strong style={{ color: '#047857' }}>{record.storageConditions.targetShelfLifeDays} Days</strong>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.35rem', borderBottom: '1px solid var(--border-subtle)' }}>
@@ -182,15 +224,27 @@ export default function QrTraceabilityModal() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Finalized Date:</span>
-                  <span>{new Date(record.finalizedTimestamp).toLocaleDateString()}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Finalized Timestamp:</span>
+                  <span style={{ fontFamily: 'var(--font-mono)' }}>{new Date(record.finalizedTimestamp).toLocaleDateString()}</span>
                 </div>
               </div>
 
+              {/* Action: Open PDF Directly */}
+              <button 
+                type="button"
+                className="btn-primary" 
+                onClick={handleOpenDossier}
+                style={{ width: '100%', justifyContent: 'center', padding: '0.75rem 1rem', fontSize: '0.92rem', marginBottom: '1rem', background: '#059669', boxShadow: '0 4px 14px rgba(5,150,105,0.35)' }}
+              >
+                <FileText size={18} />
+                <span>Open Official PDF Dossier</span>
+                <ExternalLink size={15} />
+              </button>
+
               {/* Regulatory Compliance Badges */}
               <div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '0.4rem' }}>
-                  VERIFIED STANDARDS:
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '0.35rem' }}>
+                  STATUTORY COMPLIANCE ASSURANCES:
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                   {record.complianceStandards.map((std, sIdx) => (
@@ -207,39 +261,37 @@ export default function QrTraceabilityModal() {
           {/* Simulated Mobile Scan View (Inspector Mode) */}
           {inspectorMode && (
             <div style={{ marginTop: '1.5rem', background: '#F8FAFC', border: '1.5px solid #CBD5E1', borderRadius: 'var(--radius-lg)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem', color: '#0284C7' }}>
-                <Smartphone size={18} />
-                <strong style={{ fontSize: '0.9rem' }}>Customer / Quality Auditor Mobile Scan Output:</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0284C7' }}>
+                  <Smartphone size={18} />
+                  <strong style={{ fontSize: '0.9rem' }}>Smartphone Camera / Auditor Scan Simulation:</strong>
+                </div>
+                <button 
+                  className="btn-outline-emerald"
+                  onClick={handleOpenDossier}
+                  style={{ fontSize: '0.75rem', padding: '0.3rem 0.65rem' }}
+                >
+                  <Printer size={13} />
+                  <span>Launch Official PDF</span>
+                </button>
               </div>
+
               <div style={{ background: '#FFFFFF', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #E2E8F0', fontSize: '0.82rem', fontFamily: 'var(--font-mono)' }}>
-                <div><strong>PRODUCT:</strong> {record.commodity.name}</div>
+                <div><strong>SCANNED URL:</strong> <a href={directPdfUrl} onClick={(e) => { e.preventDefault(); handleOpenDossier(); }} style={{ color: '#059669', textDecoration: 'underline' }}>{directPdfUrl}</a></div>
+                <div style={{ marginTop: '0.4rem' }}><strong>PRODUCT:</strong> {record.commodity.name}</div>
                 <div><strong>PACKAGING SPEC:</strong> {record.packagingSolution.materialName} ({record.packagingSolution.structureCode})</div>
                 <div><strong>BARRIER RATINGS:</strong> OTR {record.packagingSolution.otr} cc | WVTR {record.packagingSolution.wvtr} g</div>
-                <div><strong>STORAGE DIRECTIVE:</strong> Keep refrigerated at {record.storageConditions.temperatureC}°C, {record.storageConditions.relativeHumidity}% RH</div>
-                <div><strong>RECYCLABILITY INSTRUCTION:</strong> Rinse & dispose in {record.packagingSolution.recyclabilityCode} municipal plastic bin</div>
-                <div style={{ color: '#059669', marginTop: '0.4rem' }}>✓ CRYPTOGRAPHIC AUDIT VERIFIED: Authentic formulation ID #{record.analysisId}</div>
+                <div><strong>STORAGE DIRECTIVE:</strong> Store at {record.storageConditions.temperatureC}°C, {record.storageConditions.relativeHumidity}% RH</div>
+                <div><strong>RECYCLABILITY:</strong> Rinse & dispose in {record.packagingSolution.recyclabilityCode} plastic stream</div>
+                <div style={{ color: '#059669', marginTop: '0.4rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <CheckCircle2 size={15} color="#059669" />
+                  <span>CRYPTOGRAPHIC AUDIT VERIFIED: Authentic dossier ID #{record.analysisId}</span>
+                </div>
               </div>
             </div>
           )}
 
         </div>
-
-        {/* Modal Footer */}
-        <div style={{ padding: '1rem 1.5rem', background: 'var(--bg-muted)', borderTop: '1px solid var(--border-subtle)', borderBottomLeftRadius: 'var(--radius-xl)', borderBottomRightRadius: 'var(--radius-xl)', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-          <button className="btn-secondary" onClick={() => setIsQrModalOpen(false)}>
-            Close
-          </button>
-          <button 
-            className="btn-primary" 
-            onClick={() => {
-              setIsQrModalOpen(false);
-              // alert success
-            }}
-          >
-            Done
-          </button>
-        </div>
-
       </div>
     </div>
   );

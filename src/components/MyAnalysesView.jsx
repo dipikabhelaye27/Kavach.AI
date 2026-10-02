@@ -96,10 +96,6 @@ export default function MyAnalysesView() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }} className="badge-emerald">
-            <FolderArchive size={14} />
-            <span>Digital Packaging Archive & Repository</span>
-          </div>
           <h1 style={{ fontSize: '2.3rem', color: '#064E3B', marginBottom: '0.3rem' }}>
             My Verified Packaging Analyses
           </h1>

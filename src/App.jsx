@@ -13,15 +13,47 @@ import MyAnalysesView from './components/MyAnalysesView';
 import AuthView from './components/AuthView';
 import QrTraceabilityModal from './components/QrTraceabilityModal';
 import ReportModal from './components/ReportModal';
-import { Leaf, ShieldCheck, ExternalLink } from 'lucide-react';
+import { Leaf, ShieldCheck, ExternalLink, Bot } from 'lucide-react';
 
 export default function App() {
-  const { activeView, setActiveView } = useApp();
+  const { 
+    activeView, 
+    setActiveView, 
+    setIsReportModalOpen, 
+    packagingResult, 
+    runIntelligenceAnalysis, 
+    foodProfile 
+  } = useApp();
 
   // Always scroll to top when navigating to another view
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [activeView]);
+
+  // Listen for QR code scan deep links (e.g., ?view=dossier or #dossier)
+  useEffect(() => {
+    const handleUrlRouting = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isDossierReq = urlParams.get('view') === 'dossier' || 
+                           urlParams.get('report') === 'true' || 
+                           window.location.hash.includes('dossier');
+      
+      if (isDossierReq) {
+        if (!packagingResult) {
+          runIntelligenceAnalysis(foodProfile);
+        }
+        setIsReportModalOpen(true);
+      }
+    };
+
+    handleUrlRouting();
+    window.addEventListener('hashchange', handleUrlRouting);
+    window.addEventListener('popstate', handleUrlRouting);
+    return () => {
+      window.removeEventListener('hashchange', handleUrlRouting);
+      window.removeEventListener('popstate', handleUrlRouting);
+    };
+  }, [packagingResult, runIntelligenceAnalysis, foodProfile, setIsReportModalOpen]);
 
   // Dedicated Full-Screen Auth View (no navbar, no footer, non-scrollable)
   if (activeView === 'auth') {
@@ -34,7 +66,7 @@ export default function App() {
       <Navbar />
 
       {/* Main Dynamic View */}
-      <main className={`main-content ${activeView === 'copilot' ? 'main-content-copilot' : ''} ${activeView === 'home' ? 'main-content-home' : ''}`}>
+      <main className={`main-content ${activeView === 'copilot' ? 'main-content-copilot' : ''} ${activeView === 'home' ? 'main-content-home' : ''} ${activeView === 'processing' ? 'main-content-processing' : ''}`}>
         {activeView === 'home' && <HomeView />}
         {activeView === 'manual_input' && <ManualInputView />}
         {activeView === 'upload_input' && <UploadInputView />}
@@ -51,15 +83,14 @@ export default function App() {
       <QrTraceabilityModal />
       <ReportModal />
 
-      {/* Footer (omitted on copilot to maintain non-scrollable layout) */}
-      {activeView !== 'copilot' && (
+      {/* Footer (omitted on copilot and processing to maintain non-scrollable layout) */}
+      {activeView !== 'copilot' && activeView !== 'processing' && (
         <footer className="no-print" style={{ background: '#FFFFFF', borderTop: '1px solid var(--border-subtle)', padding: '2.5rem 2rem 2rem 2rem', marginTop: 'auto' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontWeight: 800, color: '#064E3B', fontSize: '1.2rem', marginBottom: '0.35rem' }}>
               <img src="/assets/kavach-emblem.png" alt="KAVACH" style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
               <span>KAVACH <span style={{ fontSize: '0.78em', color: '#059669' }}>AI</span></span>
-              <span className="badge-emerald" style={{ fontSize: '0.7rem' }}>SIH PS 326</span>
             </div>
             <p style={{ fontSize: '0.85rem', color: '#047857', fontWeight: 600, marginBottom: '0.25rem' }}>
               Every food needs a Kavach suited to its properties and journey.
@@ -73,7 +104,6 @@ export default function App() {
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('home')}>Home</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('intelligence')}>Intelligence</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('shelf_life')}>Shelf Life</span>
-            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('copilot')}>Copilot</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('my_analyses')}>Archive</span>
             <span style={{ cursor: 'pointer', fontWeight: 600, color: '#059669' }} onClick={() => setActiveView('auth')}>Role Portals & Sign In</span>
           </div>
@@ -81,7 +111,7 @@ export default function App() {
 
         <div style={{ maxWidth: '1200px', margin: '1.5rem auto 0 auto', paddingTop: '1rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            Developed for Smart India Hackathon (SIH PS 326) • Ministry of Food Processing Industries
+            Ministry of Food Processing Industries • National Food Packaging Initiative
           </div>
           <div>
             Complies with FSSAI (Packaging) Regulations 2018 & PWM Rules 2022 EPR Standards

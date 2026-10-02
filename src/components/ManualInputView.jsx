@@ -17,6 +17,7 @@ import {
   ArrowLeft, 
   ShieldCheck, 
   CheckCircle2, 
+  Check,
   Sliders,
   HelpCircle,
   Zap,
@@ -226,8 +227,27 @@ export default function ManualInputView() {
   const selectedSustainabilityObj = SUSTAINABILITY_PREFERENCES.find(sp => sp.id === formData.sustainabilityPreference);
 
   return (
-    <div style={{ maxWidth: '860px', margin: '0 auto', padding: '1.75rem 1.5rem 3rem 1.5rem' }}>
+    <div style={{ maxWidth: '1020px', margin: '0 auto', padding: '1.5rem 1.5rem 3rem 1.5rem' }}>
       
+      {/* Top Left Navigation Back Button: Glassmorphic Normal Back Arrow */}
+      <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-start' }}>
+        <button 
+          type="button" 
+          className="glass-back-arrow-btn" 
+          onClick={() => {
+            if (currentStep > 1) {
+              setCurrentStep(currentStep - 1);
+            } else {
+              setActiveView('intelligence');
+            }
+          }}
+          title={currentStep > 1 ? 'Go to previous step' : 'Return to Packaging Intelligence'}
+          aria-label="Go back"
+        >
+          <ArrowLeft size={20} strokeWidth={2.4} />
+        </button>
+      </div>
+
       {/* Top Header */}
       <div style={{ marginBottom: '1.75rem', textAlign: 'center' }}>
         <h1 style={{ fontSize: '2.2rem', color: '#064E3B', marginBottom: '0.4rem', fontWeight: 850, letterSpacing: '-0.025em' }}>
@@ -262,7 +282,7 @@ export default function ManualInputView() {
                 color: currentStep >= s.step ? '#FFF' : '#64748B',
                 boxShadow: currentStep === s.step ? '0 3px 10px rgba(6, 78, 59, 0.25)' : 'none'
               }}>
-                {currentStep > s.step ? '✓' : s.step}
+                {currentStep > s.step ? <Check size={14} /> : s.step}
               </div>
               <span style={{ 
                 fontSize: '0.85rem', 
@@ -446,21 +466,26 @@ export default function ManualInputView() {
               </p>
             )}
 
-            {/* Step 1 Navigation Buttons: WITH BACK BUTTON */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
+            {/* Step 1 Navigation Buttons */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid #F1F5F9' }}>
               <button 
                 type="button" 
                 className="btn-secondary" 
                 onClick={() => setActiveView('intelligence')}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.55rem 1rem' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.4rem', minHeight: '48px', fontSize: '0.92rem', fontWeight: 600 }}
               >
                 <ArrowLeft size={16} />
                 <span>Back to Packaging Intelligence</span>
               </button>
               
-              <button type="button" className="btn-primary" onClick={handleNextToStep2} style={{ padding: '0.55rem 1.4rem' }}>
+              <button 
+                type="button" 
+                className="btn-primary" 
+                onClick={handleNextToStep2} 
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', padding: '0.85rem 1.85rem', minHeight: '48px', fontSize: '0.96rem', fontWeight: 750 }}
+              >
                 <span>Next: Storage & Transit</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={17} />
               </button>
             </div>
           </div>
@@ -616,14 +641,24 @@ export default function ManualInputView() {
             </div>
 
             {/* Step 2 Navigation Buttons */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
-              <button type="button" className="btn-secondary" onClick={() => setCurrentStep(1)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.55rem 1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid #F1F5F9' }}>
+              <button 
+                type="button" 
+                className="btn-secondary" 
+                onClick={() => setCurrentStep(1)} 
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.4rem', minHeight: '48px', fontSize: '0.92rem', fontWeight: 600 }}
+              >
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
-              <button type="button" className="btn-primary" onClick={() => setCurrentStep(3)} style={{ padding: '0.55rem 1.4rem' }}>
+              <button 
+                type="button" 
+                className="btn-primary" 
+                onClick={() => setCurrentStep(3)} 
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', padding: '0.85rem 1.85rem', minHeight: '48px', fontSize: '0.96rem', fontWeight: 750 }}
+              >
                 <span>Next: Priorities & Format</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={17} />
               </button>
             </div>
           </div>
@@ -735,14 +770,24 @@ export default function ManualInputView() {
             </div>
 
             {/* Step 3 Navigation Buttons */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
-              <button type="button" className="btn-secondary" onClick={() => setCurrentStep(2)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', padding: '0.55rem 1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid #F1F5F9' }}>
+              <button 
+                type="button" 
+                className="btn-secondary" 
+                onClick={() => setCurrentStep(2)} 
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.4rem', minHeight: '48px', fontSize: '0.92rem', fontWeight: 600 }}
+              >
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
-              <button type="button" className="btn-primary" onClick={handleSubmitToReview} style={{ padding: '0.55rem 1.4rem' }}>
+              <button 
+                type="button" 
+                className="btn-primary" 
+                onClick={handleSubmitToReview} 
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', padding: '0.85rem 1.85rem', minHeight: '48px', fontSize: '0.96rem', fontWeight: 750 }}
+              >
                 <span>Review & Verify Profile</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={17} />
               </button>
             </div>
           </div>

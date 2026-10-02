@@ -113,14 +113,6 @@ export default function Navbar() {
           </button>
 
           <button 
-            className={`nav-item ${activeView === 'copilot' ? 'active' : ''}`}
-            onClick={() => setActiveView('copilot')}
-          >
-            <MessageSquareCode size={14} />
-            <span>Copilot</span>
-          </button>
-
-          <button 
             className={`nav-item ${activeView === 'my_analyses' ? 'active' : ''}`}
             onClick={() => setActiveView('my_analyses')}
           >

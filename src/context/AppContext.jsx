@@ -411,11 +411,12 @@ export function AppProvider({ children }) {
   };
 
   // Re-run What-If scenario
-  const updateWhatIf = (newParams) => {
+  const updateWhatIf = (newParams, recOverride = null) => {
     if (!packagingResult) return;
     const mergedParams = { ...whatIfParams, ...newParams };
     setWhatIfParams(mergedParams);
-    const simResult = simulateWhatIfScenario(foodProfile, packagingResult.primaryRecommendation, mergedParams);
+    const activeRec = recOverride || packagingResult.primaryRecommendation;
+    const simResult = simulateWhatIfScenario(foodProfile, activeRec, mergedParams);
     setWhatIfResult(simResult);
   };
 

@@ -584,7 +584,8 @@ export default function UploadInputView() {
                     border: '1px solid #A7F3D0',
                     color: '#064E3B'
                   }}>
-                    ✓ {tag}
+                    <Check size={12} color="#059669" />
+                    <span>{tag}</span>
                   </span>
                 ))}
               </div>
@@ -787,8 +788,9 @@ export default function UploadInputView() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <span style={{ fontSize: '0.78rem', color: '#047857', background: '#ECFDF5', padding: '0.3rem 0.65rem', borderRadius: 'var(--radius-pill)', fontWeight: 700 }}>
-                ✓ Biochemical Spec Verified
+              <span style={{ fontSize: '0.78rem', color: '#047857', background: '#ECFDF5', padding: '0.3rem 0.65rem', borderRadius: 'var(--radius-pill)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                <Check size={13} color="#059669" />
+                <span>Biochemical Spec Verified</span>
               </span>
             </div>
           </div>

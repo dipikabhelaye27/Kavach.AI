@@ -35,52 +35,32 @@ import {
 import { reverseEngineerShelfLife, inferPackagingProperties } from '../engine/calculationEngine';
 import { inferFoodCommodityProfile } from '../engine/foodKnowledgeEngine';
 
-const POPULAR_FOOD_PRESETS = [
-  { name: 'Alphonso Mango Slices', category: 'Fresh Living Fruit', isFresh: true, moisture: 82, aw: 0.98, fat: 0.3, temp: 4 },
-  { name: 'Roasted Cashew Nuts', category: 'High-Fat Snack', isFresh: false, moisture: 3.2, aw: 0.28, fat: 46.0, temp: 25 },
-  { name: 'Cherry Tomatoes', category: 'Living Fresh Produce', isFresh: true, moisture: 94.2, aw: 0.99, fat: 0.2, temp: 8 },
-  { name: 'Crispy Spiced Chakali', category: 'Fried Savory Snack', isFresh: false, moisture: 2.2, aw: 0.24, fat: 28.5, temp: 25 },
-  { name: 'Turmeric Spice Powder', category: 'Hygroscopic Powder', isFresh: false, moisture: 8.5, aw: 0.45, fat: 5.1, temp: 25 },
-  { name: 'Fresh Malai Paneer', category: 'Perishable Dairy', isFresh: false, moisture: 60.0, aw: 0.97, fat: 22.0, temp: 4 }
-];
-
-const POPULAR_PACKAGING_PRESETS = [
-  { name: 'Mono-PE 55µm (100% Recyclable)', otr: 65, wvtr: 1.8, thickness: 55, perf: false, gas: 'ambient_air' },
-  { name: 'BOPP 20µm / Met-PET 12µm / PE 50µm', otr: 0.8, wvtr: 0.25, thickness: 82, perf: false, gas: 'nitrogen_flush' },
-  { name: 'PET 12µm / Alu Foil 9µm / PE 70µm', otr: 0.05, wvtr: 0.05, thickness: 91, perf: false, gas: 'nitrogen_flush' },
-  { name: 'Micro-Perforated Breathable LDPE (MAP)', otr: 4500, wvtr: 18.0, thickness: 35, perf: true, gas: 'map_equilibrium' },
-  { name: 'Kraft Paper / PLA 25µm Bio-Film', otr: 350, wvtr: 28.0, thickness: 75, perf: false, gas: 'ambient_air' },
-  { name: 'Standard Single LDPE Polybag 40µm', otr: 1800, wvtr: 12.0, thickness: 40, perf: false, gas: 'ambient_air' }
-];
-
 export default function ShelfLifeView() {
   const { foodProfile, packagingResult, setActiveView, finalizeSolution } = useApp();
 
   const activeMaterial = packagingResult?.primaryRecommendation?.material || null;
 
-  // Food Item inputs (free-text, zero dropdowns)
-  const [foodName, setFoodName] = useState(foodProfile?.commodityName || 'Alphonso Mango Slices');
-  const [detectedCategory, setDetectedCategory] = useState(foodProfile?.category || 'Fresh Fruits & Vegetables');
-  const [isFreshProduce, setIsFreshProduce] = useState(foodProfile?.isFreshProduce ?? true);
-  const [moistureContent, setMoistureContent] = useState(foodProfile?.moistureContent ?? 82.0);
-  const [waterActivity, setWaterActivity] = useState(foodProfile?.waterActivity ?? 0.98);
-  const [fatContent, setFatContent] = useState(foodProfile?.fatContent ?? 0.3);
-  const [pH, setPH] = useState(foodProfile?.pH ?? 5.5);
-  const [respirationRate, setRespirationRate] = useState(foodProfile?.respirationRate ?? 22.0);
+  // Food Item inputs (free-text, empty initially)
+  const [foodName, setFoodName] = useState('');
+  const [detectedCategory, setDetectedCategory] = useState('');
+  const [isFreshProduce, setIsFreshProduce] = useState(false);
+  const [moistureContent, setMoistureContent] = useState('');
+  const [waterActivity, setWaterActivity] = useState('');
+  const [fatContent, setFatContent] = useState('');
+  const [pH, setPH] = useState('');
+  const [respirationRate, setRespirationRate] = useState('');
 
-  // Packaging Material inputs (free-text, zero dropdowns)
-  const [packagingName, setPackagingName] = useState(
-    activeMaterial ? `${activeMaterial.name} (${activeMaterial.structureCode})` : 'Micro-Perforated Breathable LDPE Film'
-  );
-  const [otr, setOtr] = useState(activeMaterial?.otr ?? 4500);
-  const [wvtr, setWvtr] = useState(activeMaterial?.wvtr ?? 18.0);
-  const [thicknessMicrons, setThicknessMicrons] = useState(activeMaterial?.totalThickness ?? 35);
-  const [hasMicroPerforations, setHasMicroPerforations] = useState(activeMaterial?.id === 'mat_microperf_ldpe' || true);
-  const [headspaceGas, setHeadspaceGas] = useState('map_equilibrium');
+  // Packaging Material inputs (free-text, empty initially)
+  const [packagingName, setPackagingName] = useState('');
+  const [otr, setOtr] = useState('');
+  const [wvtr, setWvtr] = useState('');
+  const [thicknessMicrons, setThicknessMicrons] = useState('');
+  const [hasMicroPerforations, setHasMicroPerforations] = useState(false);
+  const [headspaceGas, setHeadspaceGas] = useState('ambient_air');
 
   // Storage conditions
-  const [testTemp, setTestTemp] = useState(foodProfile?.temperatureC ?? 8);
-  const [relativeHumidity, setRelativeHumidity] = useState(foodProfile?.relativeHumidity ?? 90);
+  const [testTemp, setTestTemp] = useState(25);
+  const [relativeHumidity, setRelativeHumidity] = useState(70);
 
   // Drawer toggles for fine-tuning
   const [showFoodFineTune, setShowFoodFineTune] = useState(false);
@@ -103,13 +83,21 @@ export default function ShelfLifeView() {
       setWaterActivity(inferred.waterActivity ?? 0.50);
       setFatContent(inferred.fatContent ?? 5.0);
       setPH(inferred.pH ?? 6.0);
-      setRespirationRate(inferred.respirationRate ?? (inferred.isFreshProduce ? 22 : null));
+      setRespirationRate(inferred.respirationRate ?? (inferred.isFreshProduce ? 22 : ''));
 
       if (inferred.isFreshProduce) {
         setHasMicroPerforations(true);
         setHeadspaceGas('map_equilibrium');
         if (testTemp > 18) setTestTemp(8);
       }
+    } else {
+      setDetectedCategory('');
+      setMoistureContent('');
+      setWaterActivity('');
+      setFatContent('');
+      setPH('');
+      setRespirationRate('');
+      setIsFreshProduce(false);
     }
   };
 
@@ -124,47 +112,12 @@ export default function ShelfLifeView() {
       setWvtr(props.wvtr);
       if (props.totalThickness) setThicknessMicrons(props.totalThickness);
       setHasMicroPerforations(props.hasMicroPerforations);
+    } else {
+      setOtr('');
+      setWvtr('');
+      setThicknessMicrons('');
+      setHasMicroPerforations(false);
     }
-  };
-
-  // Quick food preset selector
-  const applyFoodPreset = (preset) => {
-    setFoodName(preset.name);
-    setDetectedCategory(preset.category);
-    setIsFreshProduce(preset.isFresh);
-    setMoistureContent(preset.moisture);
-    setWaterActivity(preset.aw);
-    setFatContent(preset.fat);
-    setTestTemp(preset.temp);
-    setHasRun(false);
-
-    if (preset.isFresh) {
-      setHasMicroPerforations(true);
-      setHeadspaceGas('map_equilibrium');
-    }
-  };
-
-  // Quick packaging preset selector
-  const applyPackagingPreset = (preset) => {
-    setPackagingName(preset.name);
-    setOtr(preset.otr);
-    setWvtr(preset.wvtr);
-    setThicknessMicrons(preset.thickness);
-    setHasMicroPerforations(preset.perf);
-    setHeadspaceGas(preset.gas);
-    setHasRun(false);
-  };
-
-  // Load recommended material from active analysis
-  const loadActiveAnalysisMaterial = () => {
-    if (!activeMaterial) return;
-    setPackagingName(`${activeMaterial.name} (${activeMaterial.structureCode})`);
-    setOtr(activeMaterial.otr);
-    setWvtr(activeMaterial.wvtr);
-    setThicknessMicrons(activeMaterial.totalThickness);
-    setHasMicroPerforations(activeMaterial.id === 'mat_microperf_ldpe');
-    setHeadspaceGas(isFreshProduce ? 'map_equilibrium' : 'nitrogen_flush');
-    setHasRun(false);
   };
 
   // Run the 100% deterministic reverse-engineering calculation
@@ -209,63 +162,18 @@ export default function ShelfLifeView() {
     <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '1.75rem 1.5rem 4rem 1.5rem' }}>
       
       {/* Page Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.5rem', padding: '0.3rem 0.75rem' }} className="badge-emerald">
-            <Hourglass size={14} color="#059669" />
-            <span>Reverse Engineering Shelf-Life Engine</span>
-          </div>
-          <h1 style={{ fontSize: '2.1rem', fontWeight: 800, color: '#064E3B', margin: '0 0 0.35rem 0', letterSpacing: '-0.02em' }}>
-            Shelf-Life Kinetic Modeling & Reverse Verification
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', margin: 0, maxWidth: '780px', lineHeight: 1.5 }}>
-            Input any food product and specify any packaging material structure or barrier properties. The engine reverse-engineers the degradation kinetics, gas exchange, and moisture isotherms to predict 100% accurate shelf life and packaging suitability.
-          </p>
-        </div>
-
-        <button 
-          className="btn-outline-emerald"
-          onClick={() => setActiveView('intelligence')}
-        >
-          <span>← Back to Packaging Intelligence</span>
-        </button>
+      <div style={{ marginBottom: '1.75rem' }}>
+        <h1 style={{ fontSize: '2.1rem', fontWeight: 800, color: '#064E3B', margin: 0, letterSpacing: '-0.02em' }}>
+          Shelf-Life Kinetic Modeling
+        </h1>
       </div>
 
-      {/* Main Configuration Card: ZERO Dropdowns, Fully Customizable Inputs */}
+      {/* Main Configuration Card */}
       <section className="card" style={{ marginBottom: '2.5rem', border: '1.5px solid #A7F3D0', background: '#FFFFFF', padding: '1.75rem', boxShadow: '0 4px 20px -4px rgba(6, 78, 59, 0.08)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border-subtle)' }}>
-          <div>
-            <h2 style={{ fontSize: '1.18rem', fontWeight: 800, color: '#064E3B', margin: '0 0 0.2rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Sparkles size={18} color="#059669" />
-              Configure Product & Packaging Inputs
-            </h2>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
-              No hardcoded lists: type any food and any packaging material or use quick one-click benchmark presets.
-            </p>
-          </div>
-
-          {activeMaterial && (
-            <button
-              type="button"
-              onClick={loadActiveAnalysisMaterial}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                color: '#047857',
-                background: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                padding: '0.4rem 0.8rem',
-                borderRadius: 'var(--radius-pill)',
-                cursor: 'pointer'
-              }}
-            >
-              <PackageCheck size={14} color="#059669" />
-              <span>Load Material from Active Analysis</span>
-            </button>
-          )}
+        <div style={{ marginBottom: '1.5rem', paddingBottom: '0.85rem', borderBottom: '1px solid var(--border-subtle)' }}>
+          <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#064E3B', margin: 0 }}>
+            Configure Product & Packaging Inputs
+          </h2>
         </div>
 
         {/* 2-Column Primary Input Fields */}
@@ -274,9 +182,8 @@ export default function ShelfLifeView() {
           {/* 1. Food Commodity Input */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-              <label className="input-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Leaf size={14} color="#059669" />
-                <span>Food Commodity Item</span>
+              <label className="input-label" style={{ marginBottom: 0, fontWeight: 700 }}>
+                Food Commodity Item
               </label>
               <button
                 type="button"
@@ -293,45 +200,21 @@ export default function ShelfLifeView() {
               className="input-field"
               value={foodName}
               onChange={(e) => handleFoodNameChange(e.target.value)}
-              placeholder="e.g. Alphonso Mango Slices, Roasted Cashews, Chakali, Paneer, Sweet Potato..."
+              placeholder="e.g. Alphonso Mango, Potato Chips, Roasted Cashews, Paneer..."
               style={{ fontWeight: 600, fontSize: '0.92rem' }}
             />
 
-            {/* Real-time recognized food attributes badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-              <span style={{ fontSize: '0.72rem', background: '#F0FDF4', color: '#047857', padding: '0.2rem 0.55rem', borderRadius: '4px', border: '1px solid #D1FAE5', fontWeight: 600 }}>
-                {detectedCategory}
-              </span>
-              <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
-                Moisture: <strong>{moistureContent}%</strong> • aw: <strong>{waterActivity}</strong> • Fat: <strong>{fatContent}%</strong>
-              </span>
-            </div>
-
-            {/* Quick benchmark presets */}
-            <div style={{ marginTop: '0.65rem' }}>
-              <span style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Quick Food Presets:</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.3rem' }}>
-                {POPULAR_FOOD_PRESETS.map(p => (
-                  <button
-                    key={p.name}
-                    type="button"
-                    onClick={() => applyFoodPreset(p)}
-                    style={{
-                      fontSize: '0.72rem',
-                      padding: '0.25rem 0.55rem',
-                      borderRadius: '6px',
-                      border: foodName === p.name ? '1px solid #059669' : '1px solid #E2E8F0',
-                      background: foodName === p.name ? '#ECFDF5' : '#F8FAFC',
-                      color: foodName === p.name ? '#064E3B' : '#475569',
-                      fontWeight: foodName === p.name ? 700 : 500,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {p.name.split(' ')[0]}
-                  </button>
-                ))}
+            {/* Real-time recognized food attributes badge (only when typed) */}
+            {foodName.trim().length > 1 && detectedCategory && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                <span style={{ fontSize: '0.72rem', background: '#F0FDF4', color: '#047857', padding: '0.2rem 0.55rem', borderRadius: '4px', border: '1px solid #D1FAE5', fontWeight: 600 }}>
+                  {detectedCategory}
+                </span>
+                <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                  Moisture: <strong>{moistureContent}%</strong> • aw: <strong>{waterActivity}</strong> • Fat: <strong>{fatContent}%</strong>
+                </span>
               </div>
-            </div>
+            )}
 
             {/* Expandable Food Fine-Tune Box */}
             {showFoodFineTune && (
@@ -407,9 +290,8 @@ export default function ShelfLifeView() {
           {/* 2. Packaging Material Input */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-              <label className="input-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Layers size={14} color="#059669" />
-                <span>Packaging Material / Structure</span>
+              <label className="input-label" style={{ marginBottom: 0, fontWeight: 700 }}>
+                Packaging Material / Structure
               </label>
               <button
                 type="button"
@@ -426,48 +308,26 @@ export default function ShelfLifeView() {
               className="input-field"
               value={packagingName}
               onChange={(e) => handlePackagingNameChange(e.target.value)}
-              placeholder="e.g. BOPP 20µm / Met-PET 12µm / PE 50µm, Mono-PE 55µm, LDPE 50µm, Alu Foil 12/9/70..."
+              placeholder="e.g. BOPP / Met-PET / PE, Mono-PE, LDPE Polybag, Aluminum Foil Laminate..."
               style={{ fontWeight: 600, fontSize: '0.92rem' }}
             />
 
-            {/* Real-time recognized packaging parameters */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-              <span style={{ fontSize: '0.72rem', background: '#F0FDF4', color: '#047857', padding: '0.2rem 0.55rem', borderRadius: '4px', border: '1px solid #D1FAE5', fontWeight: 600 }}>
-                OTR: <strong>{otr} cc/m²·d</strong>
-              </span>
-              <span style={{ fontSize: '0.72rem', background: '#F0FDF4', color: '#047857', padding: '0.2rem 0.55rem', borderRadius: '4px', border: '1px solid #D1FAE5', fontWeight: 600 }}>
-                WVTR: <strong>{wvtr} g/m²·d</strong>
-              </span>
-              <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
-                Gauge: <strong>{thicknessMicrons} µm</strong> {hasMicroPerforations ? '• Laser Perforated' : ''}
-              </span>
-            </div>
-
-            {/* Quick benchmark packaging presets */}
-            <div style={{ marginTop: '0.65rem' }}>
-              <span style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Quick Material Presets:</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.3rem' }}>
-                {POPULAR_PACKAGING_PRESETS.map(p => (
-                  <button
-                    key={p.name}
-                    type="button"
-                    onClick={() => applyPackagingPreset(p)}
-                    style={{
-                      fontSize: '0.72rem',
-                      padding: '0.25rem 0.55rem',
-                      borderRadius: '6px',
-                      border: packagingName === p.name ? '1px solid #059669' : '1px solid #E2E8F0',
-                      background: packagingName === p.name ? '#ECFDF5' : '#F8FAFC',
-                      color: packagingName === p.name ? '#064E3B' : '#475569',
-                      fontWeight: packagingName === p.name ? 700 : 500,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {p.name.split(' ')[0]}
-                  </button>
-                ))}
+            {/* Real-time recognized packaging parameters (only when typed) */}
+            {packagingName.trim().length > 1 && (otr !== '' || wvtr !== '') && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                <span style={{ fontSize: '0.72rem', background: '#F0FDF4', color: '#047857', padding: '0.2rem 0.55rem', borderRadius: '4px', border: '1px solid #D1FAE5', fontWeight: 600 }}>
+                  OTR: <strong>{otr} cc/m²·d</strong>
+                </span>
+                <span style={{ fontSize: '0.72rem', background: '#F0FDF4', color: '#047857', padding: '0.2rem 0.55rem', borderRadius: '4px', border: '1px solid #D1FAE5', fontWeight: 600 }}>
+                  WVTR: <strong>{wvtr} g/m²·d</strong>
+                </span>
+                {thicknessMicrons !== '' && (
+                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                    Gauge: <strong>{thicknessMicrons} µm</strong> {hasMicroPerforations ? '• Laser Perforated' : ''}
+                  </span>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Expandable Packaging Fine-Tune Box */}
             {showPackagingFineTune && (
@@ -548,9 +408,8 @@ export default function ShelfLifeView() {
           {/* Temperature Slider */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Thermometer size={14} color="#059669" />
-                <span>Storage Temperature</span>
+              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F172A' }}>
+                Storage Temperature
               </label>
               <strong style={{ color: '#064E3B', fontSize: '0.95rem' }}>{testTemp}°C</strong>
             </div>
@@ -576,9 +435,8 @@ export default function ShelfLifeView() {
           {/* Relative Humidity Slider */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Droplets size={14} color="#0284C7" />
-                <span>Ambient Relative Humidity</span>
+              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0F172A' }}>
+                Ambient Relative Humidity
               </label>
               <strong style={{ color: '#0284C7', fontSize: '0.95rem' }}>{relativeHumidity}% RH</strong>
             </div>
@@ -607,11 +465,21 @@ export default function ShelfLifeView() {
           <button
             type="button"
             className="btn-primary"
-            style={{ padding: '0.75rem 2.2rem', fontSize: '1rem', background: '#059669', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+            style={{ 
+              padding: '0.75rem 2.2rem', 
+              fontSize: '1rem', 
+              background: '#059669', 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '0.5rem',
+              opacity: (!foodName.trim() || !packagingName.trim()) ? 0.6 : 1,
+              cursor: (!foodName.trim() || !packagingName.trim()) ? 'not-allowed' : 'pointer'
+            }}
+            disabled={!foodName.trim() || !packagingName.trim()}
             onClick={handleRunPrediction}
           >
             <Play size={16} />
-            <span>{hasRun ? 'Re-Run Reverse Calculation' : 'Run Shelf Life Prediction'}</span>
+            <span>{hasRun ? 'Re-Run Kinetic Calculation' : 'Run Shelf Life Prediction'}</span>
           </button>
           
           {hasRun && (
@@ -639,7 +507,7 @@ export default function ShelfLifeView() {
             <Hourglass size={26} color="#059669" />
           </div>
           <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#064E3B', marginBottom: '0.45rem' }}>
-            Ready for Reverse-Engineering Calculation
+            Ready for Shelf-Life Kinetic Calculation
           </h3>
           <p style={{ fontSize: '0.88rem', maxWidth: '480px', margin: '0 auto', lineHeight: 1.6, color: '#64748B' }}>
             Type any food item and any packaging material above, adjust temperature or humidity, then click <strong>Run Shelf Life Prediction</strong> to compute accurate kinetics.
@@ -654,7 +522,7 @@ export default function ShelfLifeView() {
           <div style={{ background: '#F0FDF4', border: '1.5px solid #A7F3D0', padding: '0.95rem 1.35rem', borderRadius: '14px', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
             <CheckCircle2 size={20} color="#059669" style={{ flexShrink: 0 }} />
             <div style={{ fontSize: '0.85rem', color: '#065F46', lineHeight: 1.5 }}>
-              <strong>Deterministic Reverse-Engineering Solution:</strong> Multi-physics kinetics computed for <strong>{foodName}</strong> inside <strong>{packagingName}</strong> at {testTemp}°C ({relativeHumidity}% RH). Solves moisture sorption, lipid auto-oxidation, and respiration gas equilibrium.
+              <strong>Multi-Physics Kinetic Solution:</strong> Multi-physics kinetics computed for <strong>{foodName}</strong> inside <strong>{packagingName}</strong> at {testTemp}°C ({relativeHumidity}% RH). Solves moisture sorption, lipid auto-oxidation, and respiration gas equilibrium.
             </div>
           </div>
 
@@ -688,7 +556,7 @@ export default function ShelfLifeView() {
               </div>
             </div>
 
-            {/* KPI 2: Packaging Barrier Verdict (Reverse Engineering Core) */}
+            {/* KPI 2: Packaging Barrier Verdict */}
             <div className="card" style={{ 
               border: prediction.suitabilityVerdict === 'OPTIMAL_FIT' ? '2px solid #10B981' : (prediction.suitabilityVerdict === 'UNDER_PACKAGED' ? '2px solid #EF4444' : '2px solid #3B82F6'),
               background: prediction.suitabilityVerdict === 'OPTIMAL_FIT' ? '#F0FDF4' : (prediction.suitabilityVerdict === 'UNDER_PACKAGED' ? '#FEF2F2' : '#EFF6FF'),
@@ -755,7 +623,7 @@ export default function ShelfLifeView() {
 
           </div>
 
-          {/* Temperature Sensitivity Spectrum (Reverse Engineered Across 5 Tiers) */}
+          {/* Temperature Sensitivity Spectrum (Kinetic Modeling Across 5 Tiers) */}
           <section className="card" style={{ marginBottom: '2.5rem', background: '#FFFFFF', padding: '1.5rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>

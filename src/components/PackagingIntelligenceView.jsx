@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp, ROLES } from '../context/AppContext';
 import { 
   Sparkles, 
@@ -22,16 +22,21 @@ import {
   PlusCircle,
   UploadCloud,
   PackageCheck,
-  ChevronDown
+  ChevronDown,
+  SlidersHorizontal,
+  Bot
 } from 'lucide-react';
 import WhatIfSimulator from './WhatIfSimulator';
 import PackagingCopilot from './PackagingCopilot';
+import LocalSupplyIntelligence from './LocalSupplyIntelligence';
 
 export default function PackagingIntelligenceView() {
   const { 
     activeRole, 
     foodProfile, 
     packagingResult, 
+    setPackagingResult,
+    updateWhatIf,
     runIntelligenceAnalysis,
     setActiveView,
     finalizeSolution,
@@ -175,208 +180,149 @@ export default function PackagingIntelligenceView() {
   const showCostFocus = activeRole === 'food_manufacturer' || activeRole === 'farmer_smallbiz';
 
   const [activeAlternativeId, setActiveAlternativeId] = useState(null);
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+
+  const handleToggleCopilot = () => {
+    if (!isCopilotOpen) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setIsCopilotOpen(true);
+    } else {
+      setIsCopilotOpen(false);
+    }
+  };
 
   // Switch primary solution with an alternative
   const handleSelectAlternativeAsPrimary = (alt) => {
-    const updatedAlternatives = alternatives.filter(a => a.material.id !== alt.material.id);
-    updatedAlternatives.push(primaryRecommendation);
+    if (!packagingResult) return;
+
+    const currentPrimary = packagingResult.primaryRecommendation;
+    const remainingAlternatives = (alternatives || []).filter(a => a.material.id !== alt.material.id);
+
+    const demotedPrimary = {
+      ...currentPrimary,
+      roleTag: 'Alternative Formulation',
+      tagline: 'Alternative Formulation',
+      keyComparison: `Baseline formulation (Match score: ${currentPrimary.suitabilityScore}/100, Cost: ₹${currentPrimary.material.estimatedCostPerUnitInr}/unit).`
+    };
+
+    const promotedPrimary = {
+      ...alt,
+      roleTag: 'Selected Primary Formulation',
+      whyRecommended: `Selected by user as optimal formulation balancing ${alt.tagline || 'circularity, cost, and shelf-life requirements'}.`
+    };
 
     const updatedResult = {
       ...packagingResult,
-      primaryRecommendation: {
-        ...alt,
-        roleTag: 'User Selected Solution',
-        whyRecommended: `Selected by user as optimal solution balancing ${alt.tagline || 'circularity and economics'}.`
-      },
-      alternatives: updatedAlternatives
+      primaryRecommendation: promotedPrimary,
+      alternatives: [demotedPrimary, ...remainingAlternatives]
     };
 
-    // Update in context
-    runIntelligenceAnalysis({
-      ...foodProfile,
-      sustainabilityPreference: alt.material.recyclabilityCode.includes('RIC 4') ? 'recyclable_mono' : foodProfile.sustainabilityPreference
-    });
+    setPackagingResult(updatedResult);
+
+    if (updateWhatIf) {
+      updateWhatIf({
+        materialId: alt.material.id,
+        thicknessMicrons: alt.material.totalThickness
+      }, promotedPrimary);
+    }
+
+    // Smoothly scroll to formulation primary card
+    window.scrollTo({ top: 120, behavior: 'smooth' });
   };
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1.5rem' }}>
+    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '1.5rem 1.25rem' }}>
       
-      {/* Top Header: Analysis ID & Role Context */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-            <span className="badge-emerald">Packaging Intelligence Dossier</span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#047857', fontWeight: 700 }}>
-              ID: {foodProfile.analysisId}
-            </span>
+      {/* Main Layout: Full Screen by Default; Side-by-Side Split when Copilot is Opened */}
+      <div 
+        className="pi-split-layout" 
+        style={{ 
+          display: isCopilotOpen ? 'flex' : 'block', 
+          gap: isCopilotOpen ? '1.75rem' : '0', 
+          alignItems: 'flex-start', 
+          position: 'relative' 
+        }}
+      >
+        
+        {/* Main Column: Full Packaging Intelligence Sections */}
+        <div 
+          className="pi-main-column" 
+          style={{ 
+            flex: isCopilotOpen ? 1 : 'none', 
+            width: isCopilotOpen ? 'auto' : '100%',
+            minWidth: 0,
+            transition: 'all 0.25s ease'
+          }}
+        >
+
+          {/* Top Header: Item Name and Actions on the Same Line */}
+          <div style={{ marginBottom: '1.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.35rem' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.85rem', flexWrap: 'wrap' }}>
+                <h1 style={{ fontSize: '2.3rem', color: '#064E3B', margin: 0, fontWeight: 850, letterSpacing: '-0.025em' }}>
+                  {foodProfile.commodityName}
+                </h1>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: '#047857', fontWeight: 700 }}>
+                  ID: {foodProfile.analysisId}
+                </span>
+              </div>
+
+              {/* Action Header Buttons (Same Line as Item Name) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <button 
+                  type="button"
+                  className="btn-secondary" 
+                  onClick={() => setIsReportModalOpen(true)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.6rem 1.15rem', fontSize: '0.88rem', fontWeight: 600, borderRadius: '10px' }}
+                >
+                  <FileText size={16} />
+                  <span>View Dossier Report</span>
+                </button>
+
+                <button 
+                  type="button"
+                  className="btn-primary" 
+                  onClick={() => finalizeSolution()}
+                  style={{ background: '#059669', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.6rem 1.25rem', fontSize: '0.88rem', fontWeight: 700, borderRadius: '10px' }}
+                >
+                  <QrCode size={16} />
+                  <span>Finalize & Generate QR</span>
+                </button>
+              </div>
+            </div>
+
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', margin: 0 }}>
+              {foodProfile.productForm?.replace(/_/g, ' ')} • {foodProfile.storageType} ({foodProfile.temperatureC}°C, {foodProfile.relativeHumidity}% RH) • Target: <strong>{foodProfile.targetShelfLifeDays} Days</strong>
+            </p>
           </div>
-          <h1 style={{ fontSize: '2.4rem', color: '#064E3B', marginBottom: '0.3rem' }}>
-            {foodProfile.commodityName}
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
-            {foodProfile.productForm?.replace(/_/g, ' ')} • {foodProfile.storageType} ({foodProfile.temperatureC}°C, {foodProfile.relativeHumidity}% RH) • Target: <strong>{foodProfile.targetShelfLifeDays} Days</strong>
-          </p>
-        </div>
 
-        {/* Action Header Buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <button 
-            className="btn-secondary" 
-            onClick={() => setActiveView('shelf_life')}
-          >
-            <Hourglass size={16} color="#047857" />
-            <span>Predict Shelf Life</span>
-          </button>
-
-          <button 
-            className="btn-secondary" 
-            onClick={() => setIsReportModalOpen(true)}
-          >
-            <FileText size={16} />
-            <span>View Dossier Report</span>
-          </button>
-
-          <button 
-            className="btn-primary" 
-            onClick={() => finalizeSolution()}
-            style={{ background: '#059669' }}
-          >
-            <QrCode size={16} />
-            <span>Finalize & Generate QR</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Role-Specific Perspective Bar */}
-      <div className="card-subtle" style={{ background: 'var(--bg-accent-soft)', border: '1px solid #A7F3D0', marginBottom: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span className="role-pill-tag">{roleMeta.title}</span>
-          <span style={{ fontSize: '0.85rem', color: '#064E3B', fontWeight: 600 }}>
-            {activeRole === 'packaging_pro' && 'Displaying deep polymer layer kinetics, ASTM barrier metrics, and What-If simulation.'}
-            {activeRole === 'food_manufacturer' && 'Emphasizing shelf-life extension, scale costs, packaging line throughput, and FSSAI compliance.'}
-            {activeRole === 'researcher' && 'Highlighting Arrhenius Q10 respiration curves, permeation physics, and degradation factors.'}
-            {activeRole === 'farmer_smallbiz' && 'Presenting practical packaging recommendations, local Indian material options, and plain explanations.'}
-          </span>
-        </div>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-          Shared Profile Sync Active
-        </span>
-      </div>
-
-      {/* SECTION 1: What this packaging needs to achieve */}
+      {/* SECTION 1: PRIMARY RECOMMENDED PACKAGING SOLUTION (Visible First on Screen) */}
       <section style={{ marginBottom: '2.5rem' }}>
-        <div style={{ marginBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1.4rem', color: '#064E3B', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <ShieldCheck size={22} color="#059669" />
-            <span>What this packaging needs to achieve</span>
-          </h2>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Physical requirements determined by commodity biological vulnerabilities, storage temperature, and transport stress:
-          </p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
-          
-          {/* Oxygen Barrier Requirement */}
-          <div className="card-subtle" style={{ borderLeft: '3px solid #059669' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Oxygen Barrier (OTR)
-              </span>
-              <span className="badge-emerald" style={{ fontSize: '0.7rem' }}>
-                {requirements.otrRequirement.importance}
-              </span>
-            </div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#064E3B', marginBottom: '0.35rem' }}>
-              {requirements.otrRequirement.target} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>cc/m²·day·atm</span>
-            </div>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-              {requirements.otrRequirement.reason}
-            </p>
-          </div>
-
-          {/* Moisture Barrier Requirement */}
-          <div className="card-subtle" style={{ borderLeft: '3px solid #0D9488' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Moisture Barrier (WVTR)
-              </span>
-              <span className="badge-teal" style={{ fontSize: '0.7rem' }}>
-                {requirements.wvtrRequirement.importance}
-              </span>
-            </div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0D9488', marginBottom: '0.35rem' }}>
-              {requirements.wvtrRequirement.target} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>g/m²·day</span>
-            </div>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-              {requirements.wvtrRequirement.reason}
-            </p>
-          </div>
-
-          {/* Sealability & Mechanical Protection */}
-          <div className="card-subtle" style={{ borderLeft: '3px solid #D97706' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Seal & Mechanical Integrity
-              </span>
-              <span className="badge-gray" style={{ fontSize: '0.7rem' }}>
-                {requirements.mechanicalReq.punctureResistance}
-              </span>
-            </div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.35rem' }}>
-              {requirements.sealReq.strength}
-            </div>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-              {requirements.sealReq.reason}
-            </p>
-          </div>
-
-          {/* MAP & Atmosphere Management */}
-          <div className="card-subtle" style={{ borderLeft: '3px solid #2563EB' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Atmosphere & MAP
-              </span>
-              <span className="badge-gray" style={{ fontSize: '0.7rem' }}>
-                {requirements.mapReq.recommended ? 'Recommended' : 'Standard'}
-              </span>
-            </div>
-            <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#1E40AF', marginBottom: '0.35rem' }}>
-              {requirements.mapReq.gasMix}
-            </div>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-              {requirements.mapReq.primaryBenefit}
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-      {/* SECTION 2: PRIMARY RECOMMENDED PACKAGING SOLUTION */}
-      <section style={{ marginBottom: '3rem' }}>
         <div className="card" style={{ border: '2px solid #059669', boxShadow: 'var(--shadow-hover)' }}>
           
-          {/* Solution Banner */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-            <div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }} className="badge-emerald">
+          {/* Solution Banner with Main Material Name - In One Single Line with Algorithm Match Score */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'nowrap', gap: '1.25rem', marginBottom: '1.25rem' }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.35rem' }} className="badge-emerald">
                 <Sparkles size={14} />
                 <span>Primary Recommended Packaging Solution</span>
               </div>
-              <h2 style={{ fontSize: '1.8rem', color: '#064E3B', marginBottom: '0.2rem' }}>
+              <h2 style={{ fontSize: '1.65rem', color: '#064E3B', fontWeight: 850, margin: '0.15rem 0', letterSpacing: '-0.02em', lineHeight: 1.25 }}>
                 {primaryRecommendation.material.name}
               </h2>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9rem', color: '#047857', fontWeight: 600 }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: '#047857', fontWeight: 600 }}>
                 Structure Code: {primaryRecommendation.material.structureCode}
               </div>
             </div>
 
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Algorithm Match Score</div>
-              <div style={{ fontSize: '2.2rem', fontWeight: 800, color: '#059669', lineHeight: 1.1 }}>
-                {primaryRecommendation.suitabilityScore}<span style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>/100</span>
+            <div style={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center' }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
+                Algorithm Match Score
               </div>
-              <span className="badge-emerald" style={{ fontSize: '0.72rem' }}>
+              <div style={{ fontSize: '2.1rem', fontWeight: 850, color: '#059669', lineHeight: 1.1, margin: '0.1rem 0' }}>
+                {primaryRecommendation.suitabilityScore}<span style={{ fontSize: '0.95rem', color: 'var(--text-muted)', fontWeight: 600 }}>/100</span>
+              </div>
+              <span className="badge-emerald" style={{ fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
                 High Technical Compatibility
               </span>
             </div>
@@ -463,6 +409,22 @@ export default function PackagingIntelligenceView() {
             </div>
           </div>
 
+          {/* Operational Engineering & Integrity Badges */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', marginBottom: '1.25rem', fontSize: '0.8rem' }}>
+            <span className="badge-gray" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.75rem', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px' }}>
+              <ShieldCheck size={14} color="#059669" />
+              <span><strong>Seal Strength:</strong> {requirements.sealReq.strength}</span>
+            </span>
+            <span className="badge-gray" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.75rem', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px' }}>
+              <Wind size={14} color="#2563EB" />
+              <span><strong>Atmosphere / MAP:</strong> {requirements.mapReq.gasMix}</span>
+            </span>
+            <span className="badge-gray" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.75rem', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px' }}>
+              <CheckCircle2 size={14} color="#047857" />
+              <span><strong>Compliance:</strong> FSSAI Schedule IV & CPCB EPR</span>
+            </span>
+          </div>
+
           {/* "Why this recommendation?" Section */}
           <div style={{ background: 'var(--bg-accent-soft)', border: '1px solid #A7F3D0', padding: '1.25rem', borderRadius: 'var(--radius-lg)', marginBottom: '1.5rem' }}>
             <h3 style={{ fontSize: '1.05rem', color: '#064E3B', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -498,7 +460,7 @@ export default function PackagingIntelligenceView() {
         </div>
       </section>
 
-      {/* SECTION 3: 2-3 MEANINGFUL ALTERNATIVES WITH TRADE-OFFS */}
+      {/* SECTION 2: MEANINGFUL ALTERNATIVES WITH TRADE-OFFS */}
       {alternatives && alternatives.length > 0 && (
         <section style={{ marginBottom: '3rem' }}>
           <div style={{ marginBottom: '1rem' }}>
@@ -633,63 +595,18 @@ export default function PackagingIntelligenceView() {
         </section>
       )}
 
-      {/* SECTION 5: LOCAL MATERIAL INTELLIGENCE (Indian Supply Chain) */}
+      {/* SECTION 5: LOCAL MATERIAL INTELLIGENCE (Interactive Indian Supply Chain & Converters) */}
       <section style={{ marginBottom: '3rem' }}>
-        <div className="card" style={{ background: 'var(--bg-surface)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-            <div style={{ background: '#FFFBEB', padding: '0.5rem', borderRadius: 'var(--radius-md)', color: '#D97706' }}>
-              <MapPin size={22} />
-            </div>
-            <div>
-              <h2 style={{ fontSize: '1.35rem', color: '#064E3B' }}>
-                Local Material Intelligence & Domestic Supply Ecosystem
-              </h2>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Indian flexible converting feasibility, resin supply lead times, and regulatory compliance
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
-            <div className="card-subtle" style={{ background: 'var(--bg-subtle)' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#064E3B', marginBottom: '0.3rem' }}>
-                Converter Ecosystem Feasibility
-              </div>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                {primaryRecommendation.material.localConverterAvailability}
-              </p>
-              <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Domestic resin sources: Reliance Polymers, IOCL, GAIL, Cosmo Films, UFlex.
-              </div>
-            </div>
-
-            <div className="card-subtle" style={{ background: 'var(--bg-subtle)' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#064E3B', marginBottom: '0.3rem' }}>
-                FSSAI & BIS Standards Compliance
-              </div>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                Formulation meets <strong>FSSAI Food Safety and Standards (Packaging) Regulations 2018</strong> and overall migration test standards (IS 9845).
-              </p>
-            </div>
-
-            <div className="card-subtle" style={{ background: 'var(--bg-subtle)' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#064E3B', marginBottom: '0.3rem' }}>
-                EPR & PWM Rules 2022 Circularity
-              </div>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                Mono-material PE (RIC 4) and PP (RIC 5) structures qualify for Category I & II recyclability credits, minimizing EPR plastic tax liability.
-              </p>
-            </div>
-          </div>
-        </div>
+        <LocalSupplyIntelligence 
+          primaryRecommendation={primaryRecommendation} 
+          foodProfile={foodProfile} 
+        />
       </section>
 
-      {/* SECTION 6: INTERACTIVE WHAT-IF PACKAGING SIMULATOR — Advanced Roles Only */}
-      {showTechnicalDeep && (
-        <section style={{ marginBottom: '3rem' }}>
-          <WhatIfSimulator />
-        </section>
-      )}
+      {/* SECTION 6: INTERACTIVE PHYSICS WHAT-IF PACKAGING SIMULATOR — Available to All Roles */}
+      <section style={{ marginBottom: '3rem' }}>
+        <WhatIfSimulator />
+      </section>
 
       {/* SECTION 6b: FARMER / SMALL BIZ SIMPLIFIED SUMMARY PANEL */}
       {showSimplifiedView && (
@@ -751,42 +668,113 @@ export default function PackagingIntelligenceView() {
         </section>
       )}
 
-      {/* SECTION 7: CONTEXTUAL PACKAGING COPILOT */}
-      <section style={{ marginBottom: '3rem' }}>
-        <PackagingCopilot />
-      </section>
+          {/* Final Action Bar */}
+          <div className="card" style={{ background: '#064E3B', color: '#FFFFFF', padding: '1.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
+            <div>
+              <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF', marginBottom: '0.2rem' }}>
+                Finalize this packaging specification?
+              </h3>
+              <p style={{ fontSize: '0.88rem', color: '#A7F3D0' }}>
+                Generates a tamper-evident QR traceability record, updates your dashboard archive, and prepares the official compliance dossier.
+              </p>
+            </div>
 
-      {/* Final Action Bar */}
-      <div className="card" style={{ background: '#064E3B', color: '#FFFFFF', padding: '1.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
-        <div>
-          <h3 style={{ fontSize: '1.25rem', color: '#FFFFFF', marginBottom: '0.2rem' }}>
-            Finalize this packaging specification?
-          </h3>
-          <p style={{ fontSize: '0.88rem', color: '#A7F3D0' }}>
-            Generates a tamper-evident QR traceability record, updates your dashboard archive, and prepares the official compliance dossier.
-          </p>
+            <div style={{ display: 'flex', gap: '0.75rem' }}>
+              <button 
+                className="btn-secondary" 
+                onClick={() => setActiveView('shelf_life')}
+                style={{ padding: '0.7rem 1.25rem', background: '#FFFFFF', color: '#064E3B' }}
+              >
+                <Hourglass size={16} />
+                <span>Dedicated Shelf Life Prediction</span>
+              </button>
+
+              <button 
+                className="btn-primary" 
+                onClick={() => finalizeSolution()}
+                style={{ padding: '0.7rem 1.6rem', background: '#10B981', color: '#064E3B', fontWeight: 800 }}
+              >
+                <QrCode size={18} />
+                <span>Finalize & Generate QR Traceability</span>
+              </button>
+            </div>
+          </div>
+
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button 
-            className="btn-secondary" 
-            onClick={() => setActiveView('shelf_life')}
-            style={{ padding: '0.7rem 1.25rem', background: '#FFFFFF', color: '#064E3B' }}
+        {/* Right Column: In-Context Copilot (Only rendered when opened by user) */}
+        {isCopilotOpen && (
+          <aside 
+            className="pi-sticky-copilot-aside"
+            style={{ 
+              width: '380px', 
+              flexShrink: 0, 
+              position: 'sticky', 
+              top: '72px', 
+              height: 'calc(100vh - 78px)',
+              transition: 'all 0.25s ease',
+              zIndex: 35,
+              overflow: 'hidden'
+            }}
           >
-            <Hourglass size={16} />
-            <span>Dedicated Shelf Life Prediction</span>
-          </button>
+            <PackagingCopilot 
+              isDocked={true}
+              onToggleCollapse={() => setIsCopilotOpen(false)}
+            />
+          </aside>
+        )}
 
-          <button 
-            className="btn-primary" 
-            onClick={() => finalizeSolution()}
-            style={{ padding: '0.7rem 1.6rem', background: '#10B981', color: '#064E3B', fontWeight: 800 }}
-          >
-            <QrCode size={18} />
-            <span>Finalize & Generate QR Traceability</span>
-          </button>
-        </div>
       </div>
+
+      {/* Simple Floating Copilot Trigger just for this recommendation screen (disappears when open) */}
+      {!isCopilotOpen && (
+        <button
+          type="button"
+          onClick={handleToggleCopilot}
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            width: '54px',
+            height: '54px',
+            borderRadius: '50%',
+            background: '#059669',
+            color: '#FFFFFF',
+            border: 'none',
+            boxShadow: '0 6px 20px rgba(5, 150, 105, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            zIndex: 45,
+            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.08)';
+            e.currentTarget.style.boxShadow = '0 8px 24px rgba(5, 150, 105, 0.45)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = '0 6px 20px rgba(5, 150, 105, 0.35)';
+          }}
+          title="Open Packaging Copilot Assistant"
+          aria-label="Open Packaging Copilot Assistant"
+        >
+          <Bot size={24} color="#FFFFFF" />
+          <span 
+            style={{
+              position: 'absolute',
+              top: '4px',
+              right: '4px',
+              width: '10px',
+              height: '10px',
+              borderRadius: '50%',
+              background: '#10B981',
+              border: '2px solid #FFFFFF'
+            }} 
+          />
+        </button>
+      )}
 
     </div>
   );
