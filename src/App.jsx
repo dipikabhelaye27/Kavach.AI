@@ -104,6 +104,7 @@ export default function App() {
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('home')}>Home</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('intelligence')}>Intelligence</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('shelf_life')}>Shelf Life</span>
+            <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('copilot')}>AI Copilot</span>
             <span style={{ cursor: 'pointer' }} onClick={() => setActiveView('my_analyses')}>Archive</span>
             <span style={{ cursor: 'pointer', fontWeight: 600, color: '#059669' }} onClick={() => setActiveView('auth')}>Role Portals & Sign In</span>
           </div>
@@ -118,6 +119,56 @@ export default function App() {
           </div>
         </div>
       </footer>
+      )}
+
+      {/* Global Floating AI Copilot Launcher (Visible when not in copilot or intelligence view) */}
+      {activeView !== 'copilot' && activeView !== 'intelligence' && (
+        <button
+          type="button"
+          onClick={() => setActiveView('copilot')}
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            width: '54px',
+            height: '54px',
+            borderRadius: '50%',
+            background: '#059669',
+            color: '#FFFFFF',
+            border: 'none',
+            boxShadow: '0 6px 20px rgba(5, 150, 105, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            zIndex: 45,
+            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.08)';
+            e.currentTarget.style.boxShadow = '0 8px 24px rgba(5, 150, 105, 0.45)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = '0 6px 20px rgba(5, 150, 105, 0.35)';
+          }}
+          title="Open AI Packaging Copilot"
+          aria-label="Open AI Packaging Copilot"
+        >
+          <Bot size={24} color="#FFFFFF" />
+          <span 
+            style={{
+              position: 'absolute',
+              top: '4px',
+              right: '4px',
+              width: '10px',
+              height: '10px',
+              borderRadius: '50%',
+              background: '#10B981',
+              border: '2px solid #FFFFFF'
+            }} 
+          />
+        </button>
       )}
     </div>
   );
