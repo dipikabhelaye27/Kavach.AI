@@ -1,24 +1,28 @@
 {
-  "name": "sih-foodpack-ai",
-  "private": true,
+  "name": "kavach-foodpack-platform",
   "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise Food Packaging Recommendation & Shelf-Life Intelligence System",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "install:all": "npm install --prefix frontend && npm install --prefix backend"
   },
-  "dependencies": {
-    "jspdf": "^4.2.1",
-    "lucide-react": "^1.16.0",
-    "qrcode": "^1.5.4",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {
-    "@types/react": "^18.3.5",
-    "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.2"
-  }
+  "keywords": [
+    "food-packaging",
+    "packaging-recommendation",
+    "shelf-life-prediction",
+    "food-tech",
+    "sustainability",
+    "barrier-properties",
+    "fssai-compliance",
+    "circular-economy",
+    "monomaterial-polymers"
+  ],
+  "author": "KAVACH Intelligence Team",
+  "license": "MIT"
 }
