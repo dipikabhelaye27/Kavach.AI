@@ -1,0 +1,46 @@
+name: CI Build & Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-verify:
+    name: Build & Verify Full-Stack Application
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [ 20.x ]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install Root Dependencies
+        run: npm ci || npm install
+
+      - name: Verify Backend Dependencies & Syntax
+        working-directory: ./backend
+        run: |
+          npm ci || npm install
+          node -c src/server.js
+
+      - name: Build Frontend Application
+        working-directory: ./frontend
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Verify Production Assets
+        working-directory: ./frontend
+        run: |
+          test -f dist/index.html && echo "Frontend build verified successfully"

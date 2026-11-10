@@ -218,6 +218,14 @@ npm run dev
 # Open your browser at http://localhost:3000
 ```
 
+#### Option C: Run with Docker Compose
+Run both frontend and backend in isolated production-ready containers:
+```bash
+docker-compose up --build
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:5001/api
+```
+
 ### 4. Production Build
 ```bash
 # Builds optimized production bundle in frontend/dist
