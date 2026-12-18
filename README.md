@@ -77,8 +77,8 @@ Most packaging tools expect users to already know technical polymer specs like O
 
 ### 1. Install dependencies
 ```bash
-git clone https://github.com/dipikabhelaye27/SIH236.git
-cd SIH236
+git clone https://github.com/dipikabhelaye27/Kavach.AI.git
+cd Kavach.AI
 npm run install:all
 ```
 
