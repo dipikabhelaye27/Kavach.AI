@@ -94,7 +94,7 @@ export function AppProvider({ children }) {
     } catch (e) {
       console.warn('Error reading stored user', e);
     }
-    return DEMO_USERS.food_manufacturer;
+    return null;
   });
 
   const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
