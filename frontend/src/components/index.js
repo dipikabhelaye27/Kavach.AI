@@ -19,4 +19,5 @@ export { default as WhatIfSimulator } from './WhatIfSimulator';
 export { default as PackagingCopilot } from './PackagingCopilot';
 export { default as QrTraceabilityModal } from './QrTraceabilityModal';
 export { default as ReportModal } from './ReportModal';
+export { default as MobileNotice } from './MobileNotice';
 

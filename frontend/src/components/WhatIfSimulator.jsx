@@ -281,7 +281,7 @@ export default function WhatIfSimulator() {
       </div>
 
       {/* BALANCED 2-COLUMN STUDIO: Left Interactive Parameters | Right Live Telemetry HUD */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '1.5rem', alignItems: 'flex-start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '1.5rem', alignItems: 'flex-start' }}>
         
         {/* Left Column: Interactive Controls Console */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

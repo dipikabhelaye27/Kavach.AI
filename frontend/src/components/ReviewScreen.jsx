@@ -32,7 +32,7 @@ export default function ReviewScreen() {
       </div>
 
       {/* Main Review Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.15rem', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.15rem', marginBottom: '1.5rem' }}>
         
         {/* Section 1: Food Commodity Profile */}
         <div className="card" style={{ padding: '1.35rem 1.35rem' }}>

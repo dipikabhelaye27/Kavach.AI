@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import HomeView from './components/HomeView';
@@ -13,9 +13,33 @@ import MyAnalysesView from './components/MyAnalysesView';
 import AuthView from './components/AuthView';
 import QrTraceabilityModal from './components/QrTraceabilityModal';
 import ReportModal from './components/ReportModal';
+import MobileNotice from './components/MobileNotice';
 import { Leaf, ShieldCheck, ExternalLink, Bot } from 'lucide-react';
 
+function checkIsPhone() {
+  if (typeof window === 'undefined') return false;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isPhoneUA = /Android.*Mobile|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Windows Phone/i.test(ua);
+  const isNarrowPhone = width < 768;
+  const isLandscapePhone = height < 500 && width < 940;
+  return isPhoneUA || isNarrowPhone || isLandscapePhone;
+}
+
 export default function App() {
+  const [isPhone, setIsPhone] = useState(checkIsPhone);
+
+  useEffect(() => {
+    const handleResize = () => setIsPhone(checkIsPhone());
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    };
+  }, []);
+
   const { 
     activeView, 
     setActiveView, 
@@ -54,6 +78,11 @@ export default function App() {
       window.removeEventListener('popstate', handleUrlRouting);
     };
   }, [packagingResult, runIntelligenceAnalysis, foodProfile, setIsReportModalOpen]);
+
+  // Block mobile phones with a clear, dedicated notice
+  if (isPhone) {
+    return <MobileNotice />;
+  }
 
   // Dedicated Full-Screen Auth View (no navbar, no footer, non-scrollable)
   if (activeView === 'auth') {

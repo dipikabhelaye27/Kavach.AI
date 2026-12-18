@@ -4284,3 +4284,173 @@ button, input, select, textarea {
   color: #065F46;
   font-weight: 700;
 }
+
+
+/* ==========================================================================
+   MOBILE PHONE BLOCKING NOTICE
+   ========================================================================== */
+.mobile-notice-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+.mobile-notice-image {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.mobile-notice-fallback {
+  max-width: 360px;
+  text-align: center;
+  padding: 1.5rem;
+  color: #1E293B;
+}
+
+.mobile-notice-fallback-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-notice-fallback-sub {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   MULTI-DEVICE RESPONSIVE FIXES (TABLETS, COMPACT LAPTOPS & LARGE SCREENS)
+   ========================================================================== */
+
+/* Prevent horizontal scrollbar while preserving position: sticky */
+html, body, .app-layout {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Compact Laptops (1024px - 1280px) */
+@media (max-width: 1280px) {
+  .navbar {
+    padding: 0.85rem 1.5rem;
+    gap: 1rem;
+  }
+
+  .nav-item {
+    padding: 0 0.85rem;
+    font-size: 0.83rem;
+    gap: 0.35rem;
+  }
+
+  .home-hero-content-wrap {
+    padding: 1rem 2rem;
+  }
+
+  .pi-sticky-copilot-aside {
+    width: 340px !important;
+  }
+}
+
+/* Tablets & Small Laptops (768px - 1080px) */
+@media (max-width: 1080px) {
+  .navbar {
+    padding: 0.75rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    min-height: auto;
+  }
+
+  .nav-brand {
+    order: 1;
+  }
+
+  .nav-actions {
+    order: 2;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-profile-dropdown {
+    max-width: calc(100vw - 2rem);
+  }
+
+  .copilot-active-layout {
+    height: calc(100vh - 126px);
+    max-height: calc(100vh - 126px);
+    padding: 1rem;
+  }
+
+  .main-content-processing {
+    height: calc(100vh - 126px);
+    max-height: calc(100vh - 126px);
+  }
+
+  /* Turn docked Copilot aside into a non-squishing floating drawer on tablets */
+  .pi-sticky-copilot-aside {
+    position: fixed !important;
+    top: 128px !important;
+    right: 16px !important;
+    bottom: 16px !important;
+    height: auto !important;
+    width: min(380px, calc(100vw - 32px)) !important;
+    z-index: 90 !important;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  }
+
+  .problem-stat-number {
+    font-size: 3.35rem;
+  }
+
+  .problem-stat-number span {
+    font-size: 2.75rem;
+  }
+
+  .official-doc-page {
+    padding: 1.5rem 1.35rem !important;
+  }
+}
+
+/* Tablet Portrait (768px - 900px) */
+@media (max-width: 900px) {
+  .nav-user-role-tag {
+    display: none;
+  }
+
+  .home-hero-title {
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+  }
+
+  .orchestrated-section {
+    padding: 2.25rem 1.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .copilot-hero-wrapper {
+    padding: 2rem 1.25rem 3rem 1.25rem;
+  }
+
+  .copilot-hero-title {
+    font-size: 2.15rem;
+  }
+}
